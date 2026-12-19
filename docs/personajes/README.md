@@ -40,11 +40,11 @@ Lo que faltaba en el contrato v3 (constructor de Combatiente, lectura de Recompe
 
 ## 3. Pruebas
 
-`core/src/test/java/pixelacademy/personajes/` (JUnit 5): 66 pruebas para `Personaje`, `GestorHabilidades`, `Habilidad`, `EvolucionPersonaje` y `Apariencia`.
+`core/src/test/java/pixelacademy/personajes/` (JUnit 5): 68 pruebas para `Personaje`, `GestorHabilidades`, `Habilidad`, `EvolucionPersonaje` y `Apariencia`.
 
 Dobles de otros módulos (solo en `test`): `BusEventosEspia` (M0), `InventarioDoble` (M3), `InteractuableEspia` y `ReceptorDeObjetoDoble` (M2), `GestorMisionesEspia` (M5).
 
-Las 66 pasan compiladas contra el código real de Combate, Inventario, Misiones y Mundo de `/mnt/project-files/codigo/`. El núcleo (`BusEventos`, `EventoJuego`) está simulado hasta que M0 lo entregue.
+Las 68 pasan compiladas contra el código real de Combate, Inventario, Misiones y Mundo de `/mnt/project-files/codigo/`. El núcleo (`BusEventos`, `EventoJuego`) está simulado hasta que M0 lo entregue.
 
 ## 4. REPORTE DE INTEGRACIÓN (sesión 2, contrato v4)
 
@@ -55,7 +55,7 @@ Fecha: 19/12/2026
 Contrato base: versión 4
 Estado:
   Terminadas: Personaje, EvolucionPersonaje, Apariencia, GestorHabilidades, Habilidad,
-    DobleSalto, CarreraVeloz, RegeneracionMana, Direccion, AtributoVital (66 pruebas JUnit 5, pasan contra el código real de M2, M3, M4 y M5).
+    DobleSalto, CarreraVeloz, RegeneracionMana, Direccion, AtributoVital (68 pruebas JUnit 5, pasan contra el código real de M2, M3, M4 y M5).
   En curso: ninguna.
   Pendientes: compilar contra el núcleo real (M0).
 Cambios en firmas públicas o protegidas: ninguno fuera de lo aprobado en la v4.
@@ -65,6 +65,10 @@ Cambios en firmas públicas o protegidas: ninguno fuera de lo aprobado en la v4.
   seleccionarObjeto, usarObjetoSeleccionado, descartarObjetoSeleccionado, mostrarInventarioEn,
   registrarEstadoDeIngreso y restablecerEstadoDeIngreso; gets de pantalla;
   estaEnAlcanceDeAtaque(distancia) con 48 px sin arma (pedido de M4).
+  +calcularRecargaDeAtaque(): float = inventario.calcularRecargaConArma(0.40f) (pedido de M4, PR 7).
+  Motivo: el contrato v4 dice que Personaje aplica la recarga del arma, pero la recarga de
+  Combatiente es privada y fija desde su constructor (clase congelada), así que Personaje no
+  puede cambiarla. Combate debe usar este valor al iniciar la recarga tras cada ataque.
   El constructor acepta apariencia null (apariencia por defecto) y catálogo null (catálogo
   vacío), y si el bus es null crea uno propio para el Inventario.
   Retirado: tieneNombre (rechazado). PERSONAJE_DERROTADO usa el nombre en minúsculas.
