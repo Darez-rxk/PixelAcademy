@@ -1,7 +1,6 @@
 package pixelacademy.combate;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.List;
 import com.badlogic.gdx.math.Vector2;
@@ -99,9 +98,7 @@ class EnemigoTest {
     }
 
     @Test
-    void elEventoEsEnemigoDerrotadoConElIdDeCatalogo() {
-        assumeTrue(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "x").coincideCon(TipoEvento.ENEMIGO_DERROTADO, "x"),
-                "EventoJuego aún es un esqueleto en el núcleo");
+    void elEventoEsEnemigoDerrotadoConElIdDeCatalogo_punto8() {
         enemigo.recibirDanio(100);
         assertTrue(bus.publicados.get(0).coincideCon(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival"));
     }

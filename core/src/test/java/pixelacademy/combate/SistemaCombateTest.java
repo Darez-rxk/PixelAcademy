@@ -7,6 +7,10 @@ import com.badlogic.gdx.math.Vector2;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pixelacademy.combate.Dobles.*;
+import pixelacademy.misiones.Recompensa;
+import pixelacademy.misiones.TipoRecompensa;
+import pixelacademy.nucleo.EventoJuego;
+import pixelacademy.nucleo.TipoEvento;
 
 class SistemaCombateTest {
     private BusDoble bus;
@@ -46,8 +50,16 @@ class SistemaCombateTest {
         assertEquals(20, e.getSaludActual());
     }
 
-    // La recarga de 0,40 s del ataque del jugador (RN-25) se prueba en CombatienteTest:
-    // el esqueleto actual de Personaje todavía no llama a super(..., 0.40f).
+    @Test
+    void elAtaqueRespetaLaRecargaDe040_RN25() {
+        Enemigo e = enemigoEn(10);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        assertEquals(32, e.getSaludActual(), "el segundo ataque está en recarga");
+        sistema.actualizar(0.40f, personaje, escenario);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        assertEquals(24, e.getSaludActual());
+    }
 
     @Test
     void cadaAtaqueQueTocaUnaBarricadaLeDaUnGolpe_RN28() {
@@ -75,7 +87,7 @@ class SistemaCombateTest {
         enemigoEn(30);
         sistema.actualizar(0.016f, personaje, escenario); // detecta
         sistema.actualizar(0.016f, personaje, escenario); // ataca
-        assertEquals(List.of(8), personaje.daniosRecibidos, "máx(1, 8 - defensa 0 del esqueleto)");
+        assertEquals(List.of(3), personaje.daniosRecibidos, "máx(1, 8 - defensa 5 del personaje, RN-01)");
     }
 
     @Test
@@ -134,8 +146,26 @@ class SistemaCombateTest {
     }
 
     @Test
-    void recibirRecompensaDevuelveFalseHastaQueRecompensaPermitaPreguntar() {
-        assertFalse(sistema.recibirRecompensa(null));
+    void laRecompensaHabilitarJefeHabilitaAlJefeCorrecto_punto9_rfjf13() {
+        Jefe jefe = Dobles.profesor(bus, true);
+        SistemaCombate conJefe = new SistemaCombate(List.of(jefe));
+        assertFalse(conJefe.recibirRecompensa(
+                new Recompensa("rec_jefe_n2", TipoRecompensa.HABILITAR_JEFE, "ingeniero_experto", 1)));
+        assertFalse(conJefe.recibirRecompensa(
+                new Recompensa("rec_xp", TipoRecompensa.EXPERIENCIA, "profesor_programacion", 50)));
+        assertFalse(jefe.estaHabilitado());
+        assertTrue(conJefe.recibirRecompensa(
+                new Recompensa("rec_jefe_n1", TipoRecompensa.HABILITAR_JEFE, "profesor_programacion", 1)));
+        assertTrue(jefe.estaHabilitado());
+        assertFalse(conJefe.recibirRecompensa(null));
+    }
+
+    @Test
+    void escuchaPersonajeDerrotadoDeCualquierPersonaje_rfsc8() {
+        sistema.alRecibirEvento(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival"));
+        assertFalse(sistema.estaHostilidadSuspendida());
+        sistema.alRecibirEvento(new EventoJuego(TipoEvento.PERSONAJE_DERROTADO, "andres"));
+        assertTrue(sistema.estaHostilidadSuspendida());
     }
 
     @Test

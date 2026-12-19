@@ -1,11 +1,11 @@
 # Módulo 4 · Combate y enemigos (`pixelacademy.combate`)
 
 Requisitos: rfen1–rfen4, rfsc5–rfsc9, rfhc10–rfhc12, rfjf13–rfjf15, Anexo D, RN-22 a RN-33.
-Contrato base: `contrato_integracion_v3.md`.
+Contrato base: `contrato_integracion_v4.md` (todas las propuestas de M4 aprobadas).
 
-## Diagrama de clases del módulo (v3 + propuestas)
+## Diagrama de clases del módulo (contrato v4)
 
-Lo marcado con «propuesta» no está en el contrato v3 y espera aprobación del chat de integración (M0).
+Lo marcado con «v4» se agregó en el contrato v4.
 `~` = visible solo dentro del paquete `pixelacademy.combate` (no es firma pública ni protegida).
 
 ```mermaid
@@ -22,7 +22,7 @@ classDiagram
         -estado: EstadoVital
         -recargaAtaque: float
         -tiempoRestanteAtaque: float
-        #Combatiente(saludMaxima, ataqueBase, defensa, posicion, recargaAtaque) «propuesta»
+        #Combatiente(saludMaxima, ataqueBase, defensa, posicion, recargaAtaque) «v4»
         +atacar(objetivo: Combatiente) void
         +recibirAtaque(ataque: int) void
         +recibirDanio(danio: int) void
@@ -30,6 +30,7 @@ classDiagram
         +estaDerrotado() boolean
         +puedeAtacar() boolean
         +distanciaA(otro: Combatiente) float
+        +estaEnRango(posicion: Vector2, alcance: float) boolean «v4»
         +actualizarRecarga(delta: float) void
         #alSerDerrotado()* void
         #calcularAtaque() int
@@ -58,7 +59,7 @@ classDiagram
         -posicionInicial: Vector2
         -estadoIA: EstadoEnemigo
         -botin: List~String~
-        +Enemigo(id, nombre, salud, ataque, defensa, velocidad, posicionInicial, botin, probabilidadBotin, especial, bus) «propuesta»
+        +Enemigo(id, nombre, salud, ataque, defensa, velocidad, posicionInicial, botin, probabilidadBotin, especial, bus) «v4»
         +actualizarComportamiento(delta: float, objetivo: Combatiente) void
         +estaEnRangoDeAtaque(objetivo: Combatiente) boolean
         +usarHabilidadEspecial(objetivo: Combatiente) boolean
@@ -74,13 +75,14 @@ classDiagram
         -fase: int
         -habilitado: boolean
         -UMBRAL_FASE_2: float = 0.5$
-        +Jefe(..., especial, definitiva, requiereHabilitacion, bus) «propuesta»
+        +Jefe(..., especial, definitiva, requiereHabilitacion, bus) «v4»
         +habilitar() void
         +recibirDanio(danio: int) void
         -cambiarFase() void
         +usarHabilidadEspecial(objetivo: Combatiente) boolean «redefinido»
         #alSerDerrotado() void
         +reiniciar() void
+        +reiniciarCompleto() void «v4»
         +estaHabilitado() boolean «pantalla»
         +getFase() int «pantalla»
     }
@@ -91,7 +93,7 @@ classDiagram
         -alcance: float
         -tiempoRecarga: float
         -tiempoRestante: float
-        +HabilidadEnemigo(nombre, multiplicador, alcance, tiempoRecarga) «propuesta»
+        +HabilidadEnemigo(nombre, multiplicador, alcance, tiempoRecarga) «v4»
         +estaDisponible() boolean
         +activar() void
         +actualizarRecarga(delta: float) void
@@ -108,7 +110,7 @@ classDiagram
 
     class SistemaCombate {
         -hostilidadSuspendida: boolean
-        +SistemaCombate(jefes: List~Jefe~) «propuesta»
+        +SistemaCombate(jefes: List~Jefe~) «v4»
         +actualizar(delta: float, personaje: Personaje, escenario: Escenario) void
         +procesarAtaquePersonaje(personaje: Personaje, escenario: Escenario) void
         +suspenderHostilidad() void
@@ -117,7 +119,7 @@ classDiagram
     }
 
     class CatalogoEnemigos {
-        <<propuesta punto 3>>
+        <<v4 punto 3>>
         +crearEnemigo(idEntidad: String, posicion: Vector2, bus: BusEventos)$ Enemigo
         +crearJefe(idEntidad: String, posicion: Vector2, requiereHabilitacion: boolean, bus: BusEventos)$ Jefe
         +existe(idEntidad: String)$ boolean
@@ -171,16 +173,11 @@ classDiagram
   (`ObservadorEventos` y `ReceptorRecompensa`).
 - **Máquina de estados de la IA.** PATRULLANDO → PERSIGUIENDO a 220 px; PERSIGUIENDO → RETORNANDO
   a más de 380 px o sin objetivo; RETORNANDO → PATRULLANDO al llegar, con salud máxima (RN-26).
-- **Fábrica `CatalogoEnemigos` (propuesta).** Mundo solo pasa el id y el punto de aparición.
+- **Fábrica `CatalogoEnemigos` (punto 3).** FabricaNiveles (M2) solo pasa el id y el punto de aparición.
   Los datos están en el código para el MVP; después se leerán de `enemigos.json` (rfen1).
 
-## Cómo correr las pruebas (mientras M0 arma Gradle)
+## Cómo correr las pruebas
 
-```bash
-# Descargar una vez: gdx-1.13.1.jar y junit-platform-console-standalone-1.11.4.jar (Maven Central)
-javac -d out -cp gdx-1.13.1.jar:junit-platform-console-standalone-1.11.4.jar $(find . -name '*.java')
-java -jar junit-platform-console-standalone-1.11.4.jar -cp out:gdx-1.13.1.jar --select-package pixelacademy.combate
-```
-
-Las pruebas están en `test/combate/` (mismo paquete, para usar los métodos internos) y los dobles
-de los otros módulos en `test/combate/Dobles.java`.
+Con el proyecto Gradle del contrato v4: `gradlew test`. Las pruebas están en
+`core/src/test/java/pixelacademy/combate/` (mismo paquete, para usar los métodos internos) y los
+dobles de los otros módulos, con los constructores del contrato v4, en `Dobles.java`.

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import com.badlogic.gdx.math.Vector2;
 import pixelacademy.misiones.Recompensa;
+import pixelacademy.misiones.TipoRecompensa;
 import pixelacademy.mundo.Barricada;
 import pixelacademy.mundo.ElementoEscenario;
 import pixelacademy.mundo.Escenario;
@@ -90,20 +91,20 @@ public class SistemaCombate implements ObservadorEventos, ReceptorRecompensa {
     }
 
     /**
-     * Recompensa HABILITAR_JEFE (punto 9).
-     * Pendiente: Recompensa no ofrece aún cómo preguntarle su tipo y su idReferencia
-     * (pedido a Misiones en el reporte). Mientras tanto devuelve false, como pide el
-     * contrato cuando no se pudo recibir. La lógica ya está en habilitarJefe.
+     * Recompensa HABILITAR_JEFE (punto 9, rfjf13): habilita al jefe cuyo id_entidad es el
+     * idReferencia de la recompensa. Devuelve false si no es de ese tipo o el jefe no existe.
      */
     @Override
     public boolean recibirRecompensa(Recompensa recompensa) {
-        return false;
+        if (recompensa == null || recompensa.getTipo() != TipoRecompensa.HABILITAR_JEFE) return false;
+        return habilitarJefe(recompensa.getIdReferencia());
     }
 
     // ------------------------------------- uso interno del paquete combate
 
     /** Habilita el jefe con ese id_entidad (rfjf13). False si no existe. */
     boolean habilitarJefe(String idJefe) {
+        if (idJefe == null) return false;
         for (Jefe jefe : jefes) {
             if (jefe.idEntidad().equals(idJefe)) {
                 jefe.habilitar();
@@ -121,7 +122,7 @@ public class SistemaCombate implements ObservadorEventos, ReceptorRecompensa {
     private static void respetarMapa(Enemigo enemigo, Vector2 antes, Escenario escenario) {
         Vector2 ahora = enemigo.getPosicion();
         if (ahora.equals(antes)) return;
-        if (!escenario.estaDentroDeLimites(ahora) || escenario.hayObstaculoSolido(ahora)) enemigo.ubicarEn(antes);
+        if (!escenario.estaDentroDeLimites(ahora) || escenario.hayObstaculoSolido(ahora)) enemigo.colocarEn(antes);
     }
 
     private static List<Enemigo> enemigosDe(Escenario escenario, Vector2 posicion, float alcance) {

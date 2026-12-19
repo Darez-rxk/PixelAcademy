@@ -104,6 +104,14 @@ class CombatienteTest {
     }
 
     @Test
+    void estaEnRangoDeUnaPosicion_v4() {
+        CombatienteDoble c = new CombatienteDoble(10, 0, 0, new Vector2(30, 40), 0f);
+        assertTrue(c.estaEnRango(new Vector2(), 50f));
+        assertFalse(c.estaEnRango(new Vector2(), 49.9f));
+        assertFalse(c.estaEnRango(null, 100f));
+    }
+
+    @Test
     void porcentajeSaludYCopiaDePosicion() {
         CombatienteDoble c = nuevo(200, 0, 0);
         c.recibirDanio(50);

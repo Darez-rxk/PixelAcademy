@@ -98,14 +98,14 @@ public class Jefe extends Enemigo {
         return fase;
     }
 
-    // ------------------------------------- uso interno del paquete combate
-
-    /** Reinicio manual completo del nivel: también revive a un jefe derrotado (RN-33). */
-    void reiniciarCompleto() {
+    /** Reinicio manual completo del nivel: también revive a un jefe derrotado (RN-33). Lo llama Nivel.reiniciar(). */
+    public void reiniciarCompleto() {
         super.reiniciar();
         fase = 1;
         if (definitiva != null) definitiva.restablecer();
     }
+
+    // ------------------------------------- uso interno del paquete combate
 
     @Override
     boolean estaEnJuego() {

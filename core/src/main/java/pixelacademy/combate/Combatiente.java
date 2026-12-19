@@ -54,8 +54,8 @@ public abstract class Combatiente {
     /**
      * Constructor de transición: solo existe para que el esqueleto actual de
      * Personaje siga compilando (su constructor llama a super() implícito).
-     * Se pide a Personajes que llame a super(100, 10, 5, posicion, 0.40f) (RN-01, RN-25)
-     * y luego se elimina este constructor.
+     * Contrato v4: Personaje llama a super(100, 10, 5, puntoInicio, 0.40f); cuando M0 integre
+     * esa versión de Personaje, este constructor se borra.
      */
     @Deprecated
     protected Combatiente() {
@@ -107,6 +107,11 @@ public abstract class Combatiente {
 
     public float distanciaA(Combatiente otro) {
         return posicion.dst(otro.posicion);
+    }
+
+    /** True si este combatiente está a "alcance" píxeles o menos de la posición (contrato v4, pedido P2 de M2). */
+    public boolean estaEnRango(Vector2 posicion, float alcance) {
+        return posicion != null && this.posicion.dst(posicion) <= alcance;
     }
 
     public void actualizarRecarga(float delta) {
@@ -174,7 +179,7 @@ public abstract class Combatiente {
     }
 
     /** Coloca al combatiente exactamente en un punto (fin del retorno del enemigo). */
-    void ubicarEn(Vector2 punto) {
+    void colocarEn(Vector2 punto) {
         posicion.set(punto);
     }
 

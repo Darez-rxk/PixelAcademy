@@ -37,14 +37,15 @@ final class Dobles {
     }
 
     /**
-     * Personaje falso: ataque 10 sin arma (RN-01), defensa la del esqueleto (0),
+     * Personaje falso: ataque 10 sin arma (RN-01), defensa 5 y recarga 0,40 s (super de v4),
      * registra el daño recibido y deja decidir si puede actuar.
      */
     static class PersonajeDoble extends Personaje {
         boolean puedeActuar = true;
         int ataque = 10;
         final List<Integer> daniosRecibidos = new ArrayList<>();
-        PersonajeDoble() { super("tester", null); }
+        /** Constructor v4: Personaje(nombre, apariencia, bus, catalogo). */
+        PersonajeDoble() { super("tester", null, new BusDoble(), null); }
         @Override public boolean puedeActuar() { return puedeActuar; }
         @Override protected int calcularAtaque() { return ataque; }
         @Override public void recibirDanio(int danio) { daniosRecibidos.add(danio); }
@@ -54,6 +55,8 @@ final class Dobles {
     /** Escenario falso: guarda enemigos y un elemento cercano. */
     static class EscenarioDoble extends Escenario {
         final List<Enemigo> enemigos = new ArrayList<>();
+        /** Constructor v4: Escenario(id, nombre, ancho, alto, desbloqueado, elementos, enemigos). */
+        EscenarioDoble() { super("escenario_prueba", "Escenario de prueba", 2000f, 2000f, true, List.of(), List.of()); }
         ElementoEscenario elementoCercano;
         float ultimoAlcancePedido;
         @Override public List<Enemigo> buscarEnemigosEnRango(Vector2 posicion, float alcance) {
@@ -71,6 +74,8 @@ final class Dobles {
 
     static class BarricadaDoble extends Barricada {
         int golpes;
+        /** Constructor v4: Barricada(id, posicion, ancho, alto, bus). */
+        BarricadaDoble() { super("barricada_prueba", new Vector2(), 32f, 32f, new BusDoble()); }
         @Override public void recibirGolpe() { golpes++; }
     }
 
@@ -78,6 +83,8 @@ final class Dobles {
         boolean acepta = true;
         final List<String> idsEntrega = new ArrayList<>();
         final List<List<String>> objetos = new ArrayList<>();
+        /** Constructor v4: Inventario(catalogo, bus). */
+        InventarioDoble() { super(null, new BusDoble()); }
         @Override public boolean recibirEntrega(String idEntrega, List<String> idsObjetos) {
             idsEntrega.add(idEntrega);
             objetos.add(idsObjetos);
