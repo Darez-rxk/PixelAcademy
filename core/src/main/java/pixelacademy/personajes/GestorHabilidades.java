@@ -91,10 +91,10 @@ public class GestorHabilidades implements ReceptorRecompensa {
      */
     @Override
     public boolean recibirRecompensa(Recompensa recompensa) {
-        if (recompensa == null || !recompensa.esDeTipo(TipoRecompensa.PODER)) {
+        if (recompensa == null || recompensa.getTipo() != TipoRecompensa.PODER) {
             return false;
         }
-        String idHabilidad = recompensa.idReferencia();
+        String idHabilidad = recompensa.getIdReferencia();
         if (estaDesbloqueada(idHabilidad)) {
             return true;
         }

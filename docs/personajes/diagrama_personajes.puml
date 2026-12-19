@@ -1,6 +1,6 @@
 @startuml Modulo1_Personajes
 ' Pixel Academy · Módulo 1 · Personajes (pixelacademy.personajes)
-' Basado en contrato_integracion_v3. Lo marcado «propuesto» espera aprobación del chat de integración.
+' Basado en contrato_integracion_v4.
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 hide empty members
@@ -27,7 +27,7 @@ package "pixelacademy.personajes" {
     -manaActual: int
     -manaMaximo: int
     -tiempoInvulnerable: float
-    +Personaje(nombre: String, apariencia: Apariencia, bus: BusEventos) «propuesto»
+    +Personaje(nombre: String, apariencia: Apariencia, bus: BusEventos, catalogo: CatalogoObjetos)
     -inicializarAtributosBase(): void
     +personalizarApariencia(apariencia: Apariencia): void
     +recibirDanio(danio: int): void
@@ -43,9 +43,18 @@ package "pixelacademy.personajes" {
     +saltar(): void
     +interactuar(elemento: Interactuable): void
     +actualizarRecarga(delta: float): void «redefinido»
-    +equiparHabilidad(idHabilidad: String, ranura: int): boolean «propuesto»
-    +registrarReceptores(gestor: GestorMisiones): void «propuesto»
-    +tieneNombre(nombre: String): boolean «propuesto»
+    +calcularSiguientePosicion(direccion: Direccion, delta: float): Vector2
+    +ubicarEn(posicion: Vector2): void
+    +equiparHabilidad(idHabilidad: String, ranura: int): boolean
+    +registrarReceptores(gestor: GestorMisiones): void
+    +recibirEntrega(idEntrega: String, idsObjetos: List<String>): boolean
+    +recogerBotin(enemigo: Enemigo): boolean
+    +seleccionarObjeto(indice: int): void
+    +usarObjetoSeleccionado(receptor: ReceptorDeObjeto): boolean
+    +descartarObjetoSeleccionado(): boolean
+    +mostrarInventarioEn(vista: VistaInventario): void
+    +registrarEstadoDeIngreso(): void
+    +restablecerEstadoDeIngreso(): void
   }
 
   class EvolucionPersonaje {

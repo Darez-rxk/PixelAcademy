@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
+
 import com.badlogic.gdx.math.Vector2;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -50,7 +52,7 @@ class PersonajeTest {
             assertEquals(20, personaje.getManaActual());
             assertEquals(20, personaje.getManaMaximo());
             assertTrue(personaje.puedeActuar());
-            assertTrue(personaje.tieneNombre("Andres01"));
+            assertEquals("Andres01", personaje.getNombre());
         }
 
         @Test
@@ -78,7 +80,7 @@ class PersonajeTest {
             derrotar();
             assertTrue(personaje.estaDerrotado());
             assertFalse(personaje.puedeActuar());
-            assertEquals(1, bus.vecesPublicado(TipoEvento.PERSONAJE_DERROTADO, "Andres01"));
+            assertEquals(1, bus.vecesPublicado(TipoEvento.PERSONAJE_DERROTADO, "andres01"));
         }
 
         @Test
@@ -236,7 +238,7 @@ class PersonajeTest {
             personaje.reaparecer(new Vector2());
             assertEquals(25, personaje.getManaActual());
             derrotar();
-            assertEquals(2, bus.vecesPublicado(TipoEvento.PERSONAJE_DERROTADO, "Andres01"));
+            assertEquals(2, bus.vecesPublicado(TipoEvento.PERSONAJE_DERROTADO, "andres01"));
         }
     }
 
@@ -259,6 +261,36 @@ class PersonajeTest {
             personaje.mover(Direccion.DERECHA, 0f);
             personaje.mover(Direccion.DERECHA, -1f);
             personaje.mover(null, 1f);
+            assertEquals(new Vector2(), personaje.getPosicion());
+        }
+
+        @Test
+        void calcularSiguientePosicionNoMueveAlPersonaje() {
+            Vector2 siguiente = personaje.calcularSiguientePosicion(Direccion.ARRIBA, 0.5f);
+            assertEquals(new Vector2(0, 75), siguiente);
+            assertEquals(new Vector2(), personaje.getPosicion());
+        }
+
+        @Test
+        void derrotadoSuSiguientePosicionEsLaActual() {
+            derrotar();
+            assertEquals(new Vector2(), personaje.calcularSiguientePosicion(Direccion.DERECHA, 1f));
+        }
+
+        @Test
+        void ubicarEnMueveSinTocarSaludNiMana() {
+            personaje.consumirMana(5);
+            personaje.recibirDanio(40);
+            personaje.ubicarEn(new Vector2(320, 96));
+            assertTrue(new Vector2(320, 96).epsilonEquals(personaje.getPosicion(), 0.001f));
+            assertEquals(15, personaje.getManaActual());
+            assertEquals(60, personaje.getSaludActual());
+        }
+
+        @Test
+        void derrotadoNoSeUbica() {
+            derrotar();
+            personaje.ubicarEn(new Vector2(10, 10));
             assertEquals(new Vector2(), personaje.getPosicion());
         }
 
@@ -363,7 +395,34 @@ class PersonajeTest {
             personaje.registrarReceptores(misiones);
             assertTrue(misiones.receptorDe(TipoRecompensa.EXPERIENCIA) instanceof EvolucionPersonaje);
             assertTrue(misiones.receptorDe(TipoRecompensa.PODER) instanceof GestorHabilidades);
-            assertSame(null, misiones.receptorDe(TipoRecompensa.OBJETO));
+            assertSame(inventario, misiones.receptorDe(TipoRecompensa.OBJETO));
+            assertSame(null, misiones.receptorDe(TipoRecompensa.HABILITAR_JEFE));
+        }
+
+        @Test
+        void delegaLasAccionesDelInventario() {
+            assertTrue(personaje.recibirEntrega("entrega_casillero_n1", List.of("bebida_energetica", "apuntes")));
+            personaje.seleccionarObjeto(2);
+            assertTrue(personaje.usarObjetoSeleccionado(null));
+            assertTrue(personaje.usarObjetoSeleccionado(new ReceptorDeObjetoDoble()));
+            assertTrue(personaje.descartarObjetoSeleccionado());
+            personaje.registrarEstadoDeIngreso();
+            personaje.restablecerEstadoDeIngreso();
+            assertEquals(List.of("recibirEntrega:entrega_casillero_n1:2", "seleccionarSlot:2", "usarSobrePersonaje",
+                    "usarSobreElemento", "descartarSeleccionado", "registrarEstadoDeIngreso",
+                    "restablecerEstadoDeIngreso"), inventario.pedidos());
+        }
+
+        @Test
+        void derrotadoNoUsaObjetos() {
+            derrotar();
+            assertFalse(personaje.usarObjetoSeleccionado(null));
+            assertTrue(inventario.pedidos().isEmpty());
+        }
+
+        @Test
+        void sinEnemigoNoHayBotin() {
+            assertFalse(personaje.recogerBotin(null));
         }
     }
 }

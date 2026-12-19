@@ -1,12 +1,19 @@
 package pixelacademy.personajes;
 
+import java.util.List;
+import java.util.Locale;
+
 import com.badlogic.gdx.math.Vector2;
 
 import pixelacademy.combate.Combatiente;
+import pixelacademy.combate.Enemigo;
+import pixelacademy.inventario.CatalogoObjetos;
 import pixelacademy.inventario.Inventario;
+import pixelacademy.inventario.VistaInventario;
 import pixelacademy.misiones.GestorMisiones;
 import pixelacademy.misiones.TipoRecompensa;
 import pixelacademy.mundo.Interactuable;
+import pixelacademy.mundo.ReceptorDeObjeto;
 import pixelacademy.nucleo.BusEventos;
 import pixelacademy.nucleo.EventoJuego;
 import pixelacademy.nucleo.TipoEvento;
@@ -30,6 +37,8 @@ public class Personaje extends Combatiente {
     static final int MANA_BASE = 20;
     static final int ATAQUE_BASE = 10;
     static final int DEFENSA_BASE = 5;
+    /** RN-25: recarga base del ataque básico. */
+    static final float RECARGA_ATAQUE_BASE = 0.40f;
     /** RN-25: ventana de invulnerabilidad tras un impacto válido. */
     static final float INVULNERABILIDAD_TRAS_IMPACTO = 0.60f;
     /** PROVISIONAL (no está en el ERS): velocidad de desplazamiento en píxeles por segundo. */
@@ -48,7 +57,6 @@ public class Personaje extends Combatiente {
     private final BusEventos busEventos;
 
     // Estado interno de movimiento y de efectos sostenidos de habilidades.
-    private int saludMaximaActual;
     private float tiempoEnAire;
     private float tiempoCarrera;
     private float multiplicadorVelocidad = 1f;
@@ -59,17 +67,17 @@ public class Personaje extends Combatiente {
     private boolean derrotaNotificada;
 
     /**
-     * rfcp1, rfcp4. El nombre ya llega validado por Juego.validarNombre (3 a 20
-     * caracteres alfanuméricos). Recibe el bus porque publica eventos (contrato: "Las
-     * clases que publican reciben el BusEventos por constructor").
+     * rfcp1, rfcp4 (contrato v4). El nombre ya llega validado por Juego.validarNombre
+     * (3 a 20 caracteres alfanuméricos). Recibe el bus porque publica eventos y el
+     * catálogo para crear su Inventario (composición).
      */
-    public Personaje(String nombre, Apariencia apariencia, BusEventos busEventos) {
-        this(nombre, apariencia, busEventos, new Inventario());
+    public Personaje(String nombre, Apariencia apariencia, BusEventos busEventos, CatalogoObjetos catalogo) {
+        this(nombre, apariencia, busEventos, new Inventario(catalogo, busEventos));
     }
 
     /** Para pruebas: permite usar un doble de Inventario. */
     Personaje(String nombre, Apariencia apariencia, BusEventos busEventos, Inventario inventario) {
-        super(SALUD_BASE, ATAQUE_BASE, DEFENSA_BASE, new Vector2());
+        super(SALUD_BASE, ATAQUE_BASE, DEFENSA_BASE, new Vector2(), RECARGA_ATAQUE_BASE);
         this.nombre = nombre;
         this.apariencia = apariencia != null ? apariencia : Apariencia.porDefecto();
         this.busEventos = busEventos;
@@ -86,7 +94,6 @@ public class Personaje extends Combatiente {
     private void inicializarAtributosBase() {
         manaMaximo = MANA_BASE;
         manaActual = MANA_BASE;
-        saludMaximaActual = SALUD_BASE;
         tiempoInvulnerable = 0f;
         cancelarEfectos();
         derrotaNotificada = false;
@@ -123,7 +130,7 @@ public class Personaje extends Combatiente {
         derrotaNotificada = true;
         cancelarEfectos();
         if (busEventos != null) {
-            busEventos.publicar(new EventoJuego(TipoEvento.PERSONAJE_DERROTADO, nombre));
+            busEventos.publicar(new EventoJuego(TipoEvento.PERSONAJE_DERROTADO, idEvento()));
         }
     }
 
@@ -156,12 +163,11 @@ public class Personaje extends Combatiente {
             return false;
         }
         if (atributo == AtributoVital.SALUD) {
-            int nuevoMaximo = saludMaximaActual + cantidad;
+            int nuevoMaximo = getSaludMaxima() + cantidad;
             if (!evolucionPersonaje.autorizarMejora(AtributoVital.SALUD, nuevoMaximo)) {
                 return false;
             }
             ampliarSaludMaxima(cantidad);
-            saludMaximaActual = nuevoMaximo;
             return true;
         }
         int nuevoMaximo = manaMaximo + cantidad;
@@ -210,13 +216,38 @@ public class Personaje extends Combatiente {
         return gestorHabilidades.activar(ranura, this);
     }
 
-    /** Desplaza al personaje según su velocidad; Carrera veloz la multiplica por 1,5. */
+    /**
+     * Desplaza al personaje sin validar el escenario. Se conserva para pruebas; en el
+     * juego, Juego usa calcularSiguientePosicion + Escenario + ubicarEn (contrato v4).
+     */
     public void mover(Direccion direccion, float delta) {
+        ubicarEn(calcularSiguientePosicion(direccion, delta));
+    }
+
+    /**
+     * Movimiento validado (rfmn1, rfmn2): dice dónde quedaría el personaje sin moverlo.
+     * Carrera veloz multiplica la velocidad por 1,5. Si no puede actuar, devuelve la
+     * posición actual.
+     */
+    public Vector2 calcularSiguientePosicion(Direccion direccion, float delta) {
+        Vector2 actual = getPosicion();
         if (direccion == null || delta <= 0f || !puedeActuar()) {
+            return actual;
+        }
+        float distancia = VELOCIDAD_BASE * multiplicadorVelocidad * delta;
+        return actual.add(direccion.sentidoX() * distancia, direccion.sentidoY() * distancia);
+    }
+
+    /**
+     * Coloca al personaje en una posición sin restablecer salud ni maná (movimiento
+     * validado por Juego y PuntoConexion.cruzar). Derrotado no se mueve.
+     */
+    public void ubicarEn(Vector2 posicion) {
+        if (posicion == null || !puedeActuar()) {
             return;
         }
-        Vector2 sentido = new Vector2(direccion.sentidoX(), direccion.sentidoY());
-        desplazar(sentido, VELOCIDAD_BASE * multiplicadorVelocidad * delta);
+        Vector2 diferencia = new Vector2(posicion).sub(getPosicion());
+        desplazar(diferencia, diferencia.len());
     }
 
     /** Barra espaciadora: salta si está en el suelo. El salto adicional lo da DobleSalto. */
@@ -257,15 +288,61 @@ public class Personaje extends Combatiente {
         return gestorHabilidades.equipar(idHabilidad, ranura);
     }
 
-    /** Punto 9: registra a sus dos receptores (EXPERIENCIA y PODER) en Misiones. */
+    /** Punto 9: registra sus receptores EXPERIENCIA, PODER y OBJETO en Misiones. */
     public void registrarReceptores(GestorMisiones gestorMisiones) {
         gestorMisiones.registrarReceptor(TipoRecompensa.EXPERIENCIA, evolucionPersonaje);
         gestorMisiones.registrarReceptor(TipoRecompensa.PODER, gestorHabilidades);
+        gestorMisiones.registrarReceptor(TipoRecompensa.OBJETO, inventario);
     }
 
-    /** Para Juego.seleccionarPersonaje (rfcp3): pedir una acción en vez de leer el nombre. */
-    public boolean tieneNombre(String otroNombre) {
-        return nombre.equals(otroNombre);
+    // ---------- Delegaciones al Inventario (contrato v4: nadie fuera de Personaje lo toca) ----------
+
+    /** Casillero (punto 6): entrega objetos al inventario del personaje. */
+    public boolean recibirEntrega(String idEntrega, List<String> idsObjetos) {
+        return inventario.recibirEntrega(idEntrega, idsObjetos);
+    }
+
+    /** Botín de un enemigo derrotado (punto 6): el enemigo lo entrega al inventario. */
+    public boolean recogerBotin(Enemigo enemigo) {
+        return enemigo != null && enemigo.entregarBotin(inventario);
+    }
+
+    /** Rueda del mouse o clic sobre el espacio. */
+    public void seleccionarObjeto(int indice) {
+        inventario.seleccionarSlot(indice);
+    }
+
+    /**
+     * Tecla Q: sin receptor se usa sobre el personaje (consumibles); con receptor, sobre
+     * el elemento del escenario (llaves y herramientas). RN-16: no si no puede actuar.
+     */
+    public boolean usarObjetoSeleccionado(ReceptorDeObjeto receptor) {
+        if (!puedeActuar()) {
+            return false;
+        }
+        return receptor == null
+                ? inventario.usarSobrePersonaje(this)
+                : inventario.usarSobreElemento(this, receptor);
+    }
+
+    /** Tecla X. */
+    public boolean descartarObjetoSeleccionado() {
+        return inventario.descartarSeleccionado();
+    }
+
+    /** HUD del inventario. */
+    public void mostrarInventarioEn(VistaInventario vista) {
+        inventario.mostrarEn(vista);
+    }
+
+    /** Anexo C.5, RN-40: guarda el estado del inventario al entrar a un nivel. */
+    public void registrarEstadoDeIngreso() {
+        inventario.registrarEstadoDeIngreso();
+    }
+
+    /** RN-40: al reiniciar el nivel, vuelve al estado guardado al entrar. */
+    public void restablecerEstadoDeIngreso() {
+        inventario.restablecerEstadoDeIngreso();
     }
 
     // ---------- Consultas para pantallas y HUD (regla 5 del contrato) ----------
@@ -314,6 +391,11 @@ public class Personaje extends Combatiente {
     }
 
     // ---------- Privados ----------
+
+    /** Tabla de idReferencia del contrato v4: nombre en minúsculas (Anexo E.1.2). */
+    private String idEvento() {
+        return nombre.toLowerCase(Locale.ROOT);
+    }
 
     private boolean recuperarMana(int cantidad) {
         if (manaActual >= manaMaximo) {

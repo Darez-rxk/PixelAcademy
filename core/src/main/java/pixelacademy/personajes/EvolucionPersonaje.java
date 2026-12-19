@@ -47,10 +47,10 @@ public class EvolucionPersonaje implements ReceptorRecompensa {
     /** CU-PER-019: acepta recompensas EXPERIENCIA con cantidad de 1 a 9999. */
     @Override
     public boolean recibirRecompensa(Recompensa recompensa) {
-        if (recompensa == null || !recompensa.esDeTipo(TipoRecompensa.EXPERIENCIA)) {
+        if (recompensa == null || recompensa.getTipo() != TipoRecompensa.EXPERIENCIA) {
             return false;
         }
-        int cantidad = recompensa.cantidad();
+        int cantidad = recompensa.getCantidad();
         if (cantidad < 1 || cantidad > EXPERIENCIA_MAXIMA_POR_RECOMPENSA) {
             return false;
         }
