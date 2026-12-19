@@ -1,0 +1,55 @@
+package pixelacademy.mundo;
+
+import java.util.List;
+import com.badlogic.gdx.math.Vector2;
+import pixelacademy.personajes.Personaje;
+
+/**
+ * Casillero (Anexo B.2, rfeic17, RN-12). Entrega su contenido una sola vez.
+ * Si el Inventario rechaza la entrega por falta de capacidad (RN-13), el casillero
+ * sigue cerrado para que el jugador pueda volver a intentarlo.
+ * El idEntrega es único por casillero ("entrega_" + id), así Inventario lo registra
+ * una sola vez (RN-14, punto 6).
+ */
+public class Casillero extends ElementoEscenario implements Interactuable {
+    static final String ABIERTO = "Casillero abierto";
+    static final String YA_ABIERTO = "El casillero ya está abierto";
+
+    private boolean abierto;
+    private final List<String> contenido;
+
+    /** @param contenido identificadores del Anexo C.2 (ej.: "herramienta_laboratorio") */
+    public Casillero(String id, Vector2 posicion, float ancho, float alto, List<String> contenido) {
+        super(id, posicion, ancho, alto, true);
+        this.contenido = contenido == null ? List.of() : List.copyOf(contenido);
+    }
+
+    @Override
+    public void interactuar(Personaje personaje) {
+        if (abierto) {
+            mostrarMensaje(YA_ABIERTO);
+            return;
+        }
+        if (entregarContenido(personaje)) {
+            abierto = true;
+            mostrarMensaje(ABIERTO);
+        }
+    }
+
+    @Override
+    void restablecerEstado() {
+        abierto = false;
+    }
+
+    String idEntrega() {
+        return "entrega_" + getId();
+    }
+
+    /** Punto 6 (contrato v4): Personaje delega en su Inventario (pedido P1 aprobado). */
+    private boolean entregarContenido(Personaje personaje) {
+        if (contenido.isEmpty()) {
+            return true;
+        }
+        return personaje != null && personaje.recibirEntrega(idEntrega(), contenido);
+    }
+}
