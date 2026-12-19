@@ -1,13 +1,6 @@
 package pixelacademy.misiones;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
-
+/** Tipos de recompensa de rfmp8; cada uno tiene un único receptor (punto de integración 9). */
 public enum TipoRecompensa {
     OBJETO, PODER, EXPERIENCIA, DESBLOQUEO_ZONA, HABILITAR_JEFE
 }

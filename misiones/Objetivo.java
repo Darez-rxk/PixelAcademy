@@ -1,20 +1,54 @@
 package pixelacademy.misiones;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
+import pixelacademy.nucleo.EventoJuego;
+import pixelacademy.nucleo.TipoEvento;
 
+/**
+ * Meta cuantificable de una misión. Pregunta al evento si coincide con lo que
+ * espera (coincideCon) en vez de leer sus datos: "pedir acciones, no datos".
+ */
 public class Objetivo {
-    private String descripcion;
-    private TipoEvento tipoEvento;
-    private String idReferencia;
-    private int meta;
+    /** EventoJuego no trae cantidad en el contrato v3: cada evento cuenta 1 (ver reporte). */
+    private static final int AVANCE_POR_EVENTO = 1;
+
+    private final String descripcion;
+    private final TipoEvento tipoEvento;
+    private final String idReferencia;
+    private final int meta;
     private int progreso;
 
-    public void registrarAvance(EventoJuego evento) { /* TODO */ }
-    public boolean estaCumplido() { return false; /* TODO */ }
+    Objetivo(String descripcion, TipoEvento tipoEvento, String idReferencia, int meta) {
+        this.descripcion = descripcion;
+        this.tipoEvento = tipoEvento;
+        this.idReferencia = idReferencia;
+        this.meta = meta;
+    }
+
+    /** Anexo E.2: actual = mín(actual + c, meta). */
+    public void registrarAvance(EventoJuego evento) {
+        if (evento == null || estaCumplido()) {
+            return;
+        }
+        if (evento.coincideCon(tipoEvento, idReferencia)) {
+            progreso = Math.min(progreso + AVANCE_POR_EVENTO, meta);
+        }
+    }
+
+    public boolean estaCumplido() {
+        return progreso == meta;
+    }
+
+    // --- Uso interno del paquete (HUD y guardado) ---
+
+    String describirAvance() {
+        return descripcion + ": " + progreso + "/" + meta;
+    }
+
+    int progresoActual() {
+        return progreso;
+    }
+
+    void restaurarProgreso(int guardado) {
+        progreso = Math.max(0, Math.min(guardado, meta));
+    }
 }
