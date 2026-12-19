@@ -51,6 +51,9 @@ final class Dobles {
         /** Alcance del arma simulada; 48 px es el ataque sin arma (Anexo G.2). */
         float alcance = 48f;
         @Override public boolean estaEnAlcanceDeAtaque(float distancia) { return distancia <= alcance; }
+        /** Recarga del arma simulada; 0,40 s es el ataque sin arma (RN-25). */
+        float recarga = 0.40f;
+        @Override public float calcularRecargaDeAtaque() { return recarga; }
         @Override public void recibirDanio(int danio) { daniosRecibidos.add(danio); }
         void moverA(Vector2 destino) { desplazar(new Vector2(destino).sub(getPosicion()), getPosicion().dst(destino)); }
     }

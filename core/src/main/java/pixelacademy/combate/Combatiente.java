@@ -170,7 +170,12 @@ public abstract class Combatiente {
 
     /** Arranca la recarga del ataque básico (rfhc12). */
     void iniciarRecarga() {
-        tiempoRestanteAtaque = recargaAtaque;
+        iniciarRecarga(recargaAtaque);
+    }
+
+    /** Arranca la recarga con otra duración, p. ej. la del arma equipada (Anexo C.3, RN-25). */
+    void iniciarRecarga(float segundos) {
+        tiempoRestanteAtaque = Math.max(0f, segundos);
     }
 
     /** Distancia de este combatiente a un punto. */

@@ -42,6 +42,19 @@ class SistemaCombateTest {
     }
 
     @Test
+    void conArmaLaRecargaLaDecidePersonaje_AnexoC3() {
+        personaje.recarga = 0.8f; // herramienta_laser
+        Enemigo e = enemigoEn(10);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        sistema.actualizar(0.5f, personaje, escenario);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        assertEquals(32, e.getSaludActual(), "a los 0,5 s el láser sigue en recarga");
+        sistema.actualizar(0.3f, personaje, escenario);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        assertEquals(24, e.getSaludActual());
+    }
+
+    @Test
     void conArmaElAlcanceLoDecidePersonaje_AnexoC3() {
         personaje.alcance = 60f; // manual_algoritmos
         Enemigo a60 = enemigoEn(60);

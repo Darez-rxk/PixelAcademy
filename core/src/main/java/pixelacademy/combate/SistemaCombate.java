@@ -80,7 +80,8 @@ public class SistemaCombate implements ObservadorEventos, ReceptorRecompensa {
         ElementoEscenario cercano = escenario.buscarElementoCercano(posicion);
         if (cercano instanceof Barricada barricada) barricada.recibirGolpe();
 
-        atacante.iniciarRecarga(); // rfhc12: la recarga corre aunque no haya impacto
+        // rfhc12: la recarga corre aunque no haya impacto; dura lo que diga el arma (Anexo C.3).
+        atacante.iniciarRecarga(personaje.calcularRecargaDeAtaque());
     }
 
     /** CU-COM-008: bloquea ataques del jugador y manda a los enemigos a RETORNANDO. Idempotente. */
