@@ -1,13 +1,11 @@
 package pixelacademy.mundo;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.misiones.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
+import pixelacademy.inventario.UtilizableEnEscenario;
 
+/**
+ * Clase compartida congelada (punto 5): elemento sobre el que Inventario usa una llave
+ * o herramienta. Devuelve true solo si la puerta se abrió o la barricada se rompió.
+ */
 public interface ReceptorDeObjeto {
     boolean recibirObjeto(UtilizableEnEscenario objeto);
 }
