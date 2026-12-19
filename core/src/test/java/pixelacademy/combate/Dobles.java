@@ -45,7 +45,7 @@ final class Dobles {
         int ataque = 10;
         final List<Integer> daniosRecibidos = new ArrayList<>();
         /** Constructor v4: Personaje(nombre, apariencia, bus, catalogo). */
-        PersonajeDoble() { super("tester", null, new BusDoble(), null); }
+        PersonajeDoble() { super("tester", null, new BusDoble(), new pixelacademy.inventario.CatalogoObjetos()); }
         @Override public boolean puedeActuar() { return puedeActuar; }
         @Override protected int calcularAtaque() { return ataque; }
         @Override public void recibirDanio(int danio) { daniosRecibidos.add(danio); }
@@ -84,7 +84,7 @@ final class Dobles {
         final List<String> idsEntrega = new ArrayList<>();
         final List<List<String>> objetos = new ArrayList<>();
         /** Constructor v4: Inventario(catalogo, bus). */
-        InventarioDoble() { super(null, new BusDoble()); }
+        InventarioDoble() { super(new pixelacademy.inventario.CatalogoObjetos(), new BusDoble()); }
         @Override public boolean recibirEntrega(String idEntrega, List<String> idsObjetos) {
             idsEntrega.add(idEntrega);
             objetos.add(idsObjetos);
