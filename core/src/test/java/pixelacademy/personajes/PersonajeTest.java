@@ -389,6 +389,17 @@ class PersonajeTest {
         }
 
         @Test
+        void laRecargaDelAtaqueLaDecideElInventarioConBaseDe040() {
+            assertEquals(0.60f, personaje.calcularRecargaDeAtaque(), 0.0001f);   // doble: 0,40 × 1,5
+        }
+
+        @Test
+        void sinArmaLaRecargaEsDe040() {
+            Personaje tester = new Personaje("tester", null, new BusEventosEspia(), null);
+            assertEquals(0.40f, tester.calcularRecargaDeAtaque(), 0.0001f);
+        }
+
+        @Test
         void seCreaConAparienciaYCatalogoNulos() {
             Personaje tester = new Personaje("tester", null, new BusEventosEspia(), null);
             assertTrue(tester.puedeActuar());
