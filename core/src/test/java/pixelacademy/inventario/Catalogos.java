@@ -2,7 +2,8 @@ package pixelacademy.inventario;
 
 /** Carga el catálogo real del Anexo C.2 para las pruebas. */
 final class Catalogos {
-    static final String RUTA = "catalogo_objetos.properties";
+    /** Gradle ejecuta las pruebas desde core/; el catálogo vive en assets/datos/. */
+    static final String RUTA = "../assets/datos/catalogo_objetos.properties";
 
     private Catalogos() {
     }

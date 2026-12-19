@@ -8,7 +8,7 @@ skinparam class {
   BorderColor #444444
   ArrowColor #444444
 }
-title Módulo 3 · Inventario y objetos (pixelacademy.inventario)\nContrato v3 + propuestas pendientes de aprobación (en azul)
+title Módulo 3 · Inventario y objetos (pixelacademy.inventario)\nContrato v4 (en azul: firmas agregadas en v4)
 
 package "pixelacademy.inventario" {
 
@@ -25,11 +25,13 @@ package "pixelacademy.inventario" {
     +calcularAtaqueConArma(ataqueBase: int): int
     +descartarSeleccionado(): boolean
     +recibirRecompensa(recompensa: Recompensa): boolean
-    .. propuesto ..
+    .. agregado en v4 ..
     <color:#1f5fbf>+Inventario(catalogo: CatalogoObjetos, bus: BusEventos)</color>
     <color:#1f5fbf>+mostrarEn(vista: VistaInventario): void</color>
     <color:#1f5fbf>+estaEnAlcanceConArma(distancia: float, alcanceBase: float): boolean</color>
     <color:#1f5fbf>+calcularRecargaConArma(recargaBase: float): float</color>
+    <color:#1f5fbf>+registrarEstadoDeIngreso(): void</color>
+    <color:#1f5fbf>+restablecerEstadoDeIngreso(): void</color>
   }
 
   class Slot {

@@ -34,8 +34,9 @@ public class Inventario implements ReceptorRecompensa {
     private final CatalogoObjetos catalogoObjetos;
     private final BusEventos busEventos;
     private String mensajePendiente;
+    private EstadoDeIngreso estadoDeIngreso;
 
-    /** Pendiente de aprobación: el contrato no fija el constructor (el bus va por constructor, sección "Eventos del bus"). */
+    /** Contrato v4: quien publica recibe el bus por constructor. */
     public Inventario(CatalogoObjetos catalogoObjetos, BusEventos busEventos) {
         this.catalogoObjetos = Objects.requireNonNull(catalogoObjetos);
         this.busEventos = Objects.requireNonNull(busEventos);
@@ -67,8 +68,7 @@ public class Inventario implements ReceptorRecompensa {
     }
 
     /**
-     * rfgi1, rfgi3: dibuja la barra, el detalle del seleccionado y el mensaje pendiente.
-     * Pendiente de aprobación (método público nuevo que necesita la pantalla).
+     * rfgi1, rfgi3: dibuja la barra, el detalle del seleccionado y el mensaje pendiente (contrato v4).
      */
     public void mostrarEn(VistaInventario vista) {
         for (int i = 0; i < CAPACIDAD; i++) {
@@ -121,10 +121,7 @@ public class Inventario implements ReceptorRecompensa {
 
     /** Simula la entrega sobre una copia de los espacios: el inventario real no cambia. */
     private boolean hayCapacidad(List<Objeto> objetos) {
-        Slot[] simulacion = new Slot[CAPACIDAD];
-        for (int i = 0; i < CAPACIDAD; i++) {
-            simulacion[i] = slots[i].copia();
-        }
+        Slot[] simulacion = copiarSlots();
         for (Objeto objeto : objetos) {
             if (!colocar(simulacion, objeto)) {
                 return false;
@@ -149,9 +146,9 @@ public class Inventario implements ReceptorRecompensa {
     }
 
     /**
-     * Punto 9 (OBJETO → Inventario). Pendiente: Recompensa (Misiones) aún no
-     * permite saber su id, idReferencia ni cantidad, así que no se puede recibir.
-     * Cuando exista, delegará en recibirObjetosDeRecompensa.
+     * Punto 9 (OBJETO → Inventario). Pendiente: M0 aprobó getTipo, getIdReferencia y
+     * getCantidad en Recompensa (M5); cuando estén en el código, este método
+     * delegará en recibirObjetosDeRecompensa.
      */
     @Override
     public boolean recibirRecompensa(Recompensa recompensa) {
@@ -218,19 +215,56 @@ public class Inventario implements ReceptorRecompensa {
         return armaEquipada == null ? ataqueBase : armaEquipada.calcularAtaque(ataqueBase);
     }
 
-    /** Pedido a M0 para hacerlo público: Combate necesita el alcance del arma (Anexo C.3, G.2). */
-    boolean estaEnAlcanceConArma(float distancia, float alcanceBase) {
+    /** Contrato v4: Combate consulta el alcance; sin arma usa el alcance base (Anexo C.3, G.2). */
+    public boolean estaEnAlcanceConArma(float distancia, float alcanceBase) {
         return armaEquipada == null
                 ? distancia >= 0f && distancia <= alcanceBase
                 : armaEquipada.estaEnAlcance(distancia);
     }
 
-    /** Pedido a M0 para hacerlo público: Combate necesita la recarga del arma (Anexo C.3, G.2). */
-    float calcularRecargaConArma(float recargaBase) {
+    /** Contrato v4: Combate consulta la recarga; sin arma usa la recarga base (Anexo C.3, G.2). */
+    public float calcularRecargaConArma(float recargaBase) {
         return armaEquipada == null ? recargaBase : armaEquipada.calcularRecarga(recargaBase);
     }
 
+    // ---------------- Conservación (Anexo C.5, RN-39, RN-40) ----------------
+
+    /** Contrato v4: Juego lo invoca (vía Personaje) al iniciar un nivel. */
+    public void registrarEstadoDeIngreso() {
+        estadoDeIngreso = new EstadoDeIngreso(copiarSlots(), armaEquipada, new HashSet<>(entregasRegistradas));
+    }
+
+    /**
+     * Contrato v4: reinicio manual del nivel. Vuelve a los objetos, cantidades,
+     * arma equipada y entregas registradas que había al ingresar. Sin registro previo no hace nada.
+     */
+    public void restablecerEstadoDeIngreso() {
+        if (estadoDeIngreso == null) {
+            return;
+        }
+        for (int i = 0; i < CAPACIDAD; i++) {
+            slots[i] = estadoDeIngreso.slots()[i].copia();
+        }
+        armaEquipada = estadoDeIngreso.armaEquipada();
+        entregasRegistradas.clear();
+        entregasRegistradas.addAll(estadoDeIngreso.entregas());
+        indiceSeleccionado = SIN_SELECCION;
+        mensajePendiente = null;
+    }
+
+    /** Foto inmutable del inventario al ingresar al nivel (patrón Memento, privado al módulo). */
+    private record EstadoDeIngreso(Slot[] slots, Equipable armaEquipada, Set<String> entregas) {
+    }
+
     // ---------------- Ayudas privadas ----------------
+
+    private Slot[] copiarSlots() {
+        Slot[] copia = new Slot[CAPACIDAD];
+        for (int i = 0; i < CAPACIDAD; i++) {
+            copia[i] = slots[i].copia();
+        }
+        return copia;
+    }
 
     private boolean esIndiceValido(int indice) {
         return indice >= 0 && indice < CAPACIDAD;

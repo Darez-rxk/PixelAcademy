@@ -6,7 +6,7 @@ package pixelacademy.inventario;
  * se piden acciones en vez de exponer getters (inversión de dependencias:
  * Inventario no conoce LibGDX).
  *
- * Interfaz nueva: pendiente de aprobación por el chat de integración.
+ * Aprobada por el chat de integración (contrato v4).
  */
 public interface VistaInventario {
     void mostrarEspacio(int indice, String idObjeto, String nombre, int cantidad,

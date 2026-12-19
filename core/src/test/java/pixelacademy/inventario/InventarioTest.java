@@ -353,4 +353,54 @@ class InventarioTest {
             assertEquals(0, puerta.solicitudes);
         }
     }
+
+    @Nested
+    class Conservacion {   // Anexo C.5, RN-39, RN-40
+
+        @Test
+        void elReinicioVuelveAlEstadoDeIngreso() {
+            entregar("antes_1", "manual_algoritmos");
+            inventario.recibirEntrega("antes_2", Collections.nCopies(3, "bebida_energetica"));
+            inventario.equiparArma(0);
+            inventario.registrarEstadoDeIngreso();
+
+            entregar("durante_1", "herramienta_laser");
+            inventario.equiparArma(2);
+            inventario.seleccionarSlot(1);
+            inventario.usarSobrePersonaje(personaje);
+            inventario.restablecerEstadoDeIngreso();
+
+            List<String> espacios = barra();
+            assertEquals("0:manual_algoritmosx1:eq", espacios.get(0));
+            assertEquals("1:bebida_energeticax3", espacios.get(1));
+            assertEquals("2:vacio", espacios.get(2));
+            assertEquals(22, inventario.calcularAtaqueConArma(10));
+        }
+
+        @Test
+        void lasEntregasDelNivelReiniciadoPuedenVolverARecibirse() {
+            inventario.registrarEstadoDeIngreso();
+            assertTrue(entregar("botin_rival_01", "bebida_energetica"));
+            inventario.restablecerEstadoDeIngreso();
+            assertTrue(entregar("botin_rival_01", "bebida_energetica"));
+        }
+
+        @Test
+        void elRegistroNoCambiaConLoQuePasaDespues() {
+            entregar("e1", "bebida_energetica");
+            inventario.registrarEstadoDeIngreso();
+            inventario.seleccionarSlot(0);
+            inventario.descartarSeleccionado();
+            inventario.restablecerEstadoDeIngreso();
+            inventario.restablecerEstadoDeIngreso();
+            assertEquals("0:bebida_energeticax1", barra().get(0));
+        }
+
+        @Test
+        void sinRegistroPrevioNoHaceNada() {
+            entregar("e1", "bebida_energetica");
+            inventario.restablecerEstadoDeIngreso();
+            assertEquals("0:bebida_energeticax1", barra().get(0));
+        }
+    }
 }
