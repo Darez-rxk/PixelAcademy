@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import pixelacademy.nucleo.EventoJuego;
 import pixelacademy.nucleo.ObservadorEventos;
+import pixelacademy.mundo.Nivel;
 import pixelacademy.nucleo.ReceptorRecompensa;
 
 /**
@@ -38,6 +39,7 @@ public class GestorMisiones implements ObservadorEventos {
         registrar("Catálogo de misiones cargado correctamente");
     }
 
+    /** Contrato v4: registrar otra vez el mismo tipo reemplaza al receptor anterior. */
     public void registrarReceptor(TipoRecompensa tipo, ReceptorRecompensa receptor) {
         receptores.put(Objects.requireNonNull(tipo, "tipo"), Objects.requireNonNull(receptor, "receptor"));
     }
@@ -109,6 +111,14 @@ public class GestorMisiones implements ObservadorEventos {
         }
         mision.marcarReclamada();
         return true;
+    }
+
+    /**
+     * rfmp10 (contrato v4). Juego lo llama tras cada victoria y al completar misiones;
+     * así la lista de misiones no sale del módulo.
+     */
+    public void calcularProgreso(Progreso progreso, List<Nivel> niveles) {
+        Objects.requireNonNull(progreso, "progreso").calcular(niveles, Collections.unmodifiableList(misiones));
     }
 
     // --- Lecturas para pantallas (HUD rfmp4 y notificaciones). Pendientes de aprobación de M0. ---

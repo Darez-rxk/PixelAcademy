@@ -14,7 +14,8 @@ import pixelacademy.nucleo.TipoEvento;
 
 /** Flujo completo con el catálogo de ejemplo del MVP y dobles para los cinco receptores. */
 class GestorMisionesTest {
-    static final String CATALOGO = Path.of("misiones", "recursos", "catalogo_misiones.json").toString();
+    /** Gradle corre las pruebas desde core/, así que el catálogo está en ../assets/datos/ (contrato v4). */
+    static final String CATALOGO = Path.of("..", "assets", "datos", "catalogo_misiones.json").toString();
 
     private GestorMisiones gestor;
     private final Map<TipoRecompensa, ReceptorFalso> receptores = new EnumMap<>(TipoRecompensa.class);
@@ -145,6 +146,25 @@ class GestorMisionesTest {
         assertEquals(1, avisos.stream().filter(a -> a.equals("¡Logro desbloqueado: Cazador de rivales!")).count());
         assertEquals(1, receptores.get(TipoRecompensa.OBJETO).recibidas.size());
         assertEquals("LOG-001#1", receptores.get(TipoRecompensa.OBJETO).recibidas.get(0).getId());
+    }
+
+    @Test
+    void calcularProgresoUsaLasMisionesDelGestor() {
+        gestor.activarMision("MIS-001");
+        derrotar("estudiante_rival", 3);
+        Progreso progreso = new Progreso();
+        gestor.calcularProgreso(progreso, List.of(new NivelFalso(true, false)));
+        assertEquals(23.3f, progreso.getPorcentajeNivel());   // 0,7 × 1/3 × 100
+    }
+
+    @Test
+    void registrarReceptorOtraVezReemplazaAlAnterior() {
+        ReceptorFalso nuevo = new ReceptorFalso();
+        gestor.registrarReceptor(TipoRecompensa.EXPERIENCIA, nuevo);
+        gestor.activarMision("MIS-001");
+        derrotar("estudiante_rival", 3);
+        assertEquals(1, nuevo.recibidas.size());
+        assertTrue(receptores.get(TipoRecompensa.EXPERIENCIA).recibidas.isEmpty());
     }
 
     @Test
