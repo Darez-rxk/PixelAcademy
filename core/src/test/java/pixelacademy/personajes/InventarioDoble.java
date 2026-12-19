@@ -67,6 +67,11 @@ class InventarioDoble extends Inventario {
         pedidos.add("restablecerEstadoDeIngreso");
     }
 
+    @Override
+    public boolean estaEnAlcanceConArma(float distancia, float alcanceBase) {
+        return distancia <= alcanceBase + bonoArma;
+    }
+
     int ultimoAtaqueBaseRecibido() {
         return ultimoAtaqueBaseRecibido;
     }

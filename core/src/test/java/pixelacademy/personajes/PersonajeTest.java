@@ -29,7 +29,7 @@ class PersonajeTest {
     void crearPersonaje() {
         bus = new BusEventosEspia();
         inventario = new InventarioDoble(7);
-        personaje = new Personaje("Andres01", new Apariencia("negro", "cafe", "trigueña", "uniforme"), bus, inventario);
+        personaje = new Personaje(inventario, "Andres01", new Apariencia("negro", "cafe", "trigueña", "uniforme"), bus);
     }
 
     /** Deja pasar el tiempo en fotogramas de 1/60 s, como lo haría el bucle del juego. */
@@ -66,7 +66,7 @@ class PersonajeTest {
 
         @Test
         void sinAparienciaUsaLaPorDefecto() {
-            Personaje sinApariencia = new Personaje("Sofia", null, bus, inventario);
+            Personaje sinApariencia = new Personaje(inventario, "Sofia", null, bus);
             assertTrue(sinApariencia.puedeActuar());
         }
     }
@@ -380,6 +380,20 @@ class PersonajeTest {
         void elAtaqueLoCompletaElInventarioConElBonoDelArma() {
             assertEquals(17, personaje.calcularAtaque());
             assertEquals(10, inventario.ultimoAtaqueBaseRecibido());
+        }
+
+        @Test
+        void elAlcanceDelAtaqueLoDecideElInventarioConBaseDe48() {
+            assertTrue(personaje.estaEnAlcanceDeAtaque(55f));    // doble: 48 + bono 7
+            assertFalse(personaje.estaEnAlcanceDeAtaque(56f));
+        }
+
+        @Test
+        void seCreaConAparienciaYCatalogoNulos() {
+            Personaje tester = new Personaje("tester", null, new BusEventosEspia(), null);
+            assertTrue(tester.puedeActuar());
+            assertTrue(tester.estaEnAlcanceDeAtaque(40f), "sin arma alcanza 48 px");
+            assertFalse(tester.estaEnAlcanceDeAtaque(60f));
         }
 
         @Test

@@ -39,6 +39,8 @@ public class Personaje extends Combatiente {
     static final int DEFENSA_BASE = 5;
     /** RN-25: recarga base del ataque básico. */
     static final float RECARGA_ATAQUE_BASE = 0.40f;
+    /** Alcance del ataque básico sin arma, acordado con Combate en la v4. */
+    static final float ALCANCE_SIN_ARMA = 48f;
     /** RN-25: ventana de invulnerabilidad tras un impacto válido. */
     static final float INVULNERABILIDAD_TRAS_IMPACTO = 0.60f;
     /** PROVISIONAL (no está en el ERS): velocidad de desplazamiento en píxeles por segundo. */
@@ -72,11 +74,23 @@ public class Personaje extends Combatiente {
      * catálogo para crear su Inventario (composición).
      */
     public Personaje(String nombre, Apariencia apariencia, BusEventos busEventos, CatalogoObjetos catalogo) {
-        this(nombre, apariencia, busEventos, new Inventario(catalogo, busEventos));
+        this(crearInventario(catalogo, busEventos), nombre, apariencia, busEventos);
     }
 
-    /** Para pruebas: permite usar un doble de Inventario. */
-    Personaje(String nombre, Apariencia apariencia, BusEventos busEventos, Inventario inventario) {
+    /**
+     * Inventario exige catálogo y bus. Los dobles de prueba de otros módulos crean
+     * new Personaje("tester", null, bus, null): con catálogo nulo se usa uno vacío.
+     */
+    private static Inventario crearInventario(CatalogoObjetos catalogo, BusEventos busEventos) {
+        return new Inventario(catalogo != null ? catalogo : new CatalogoObjetos(),
+                busEventos != null ? busEventos : new BusEventos());
+    }
+
+    /**
+     * Para pruebas: permite usar un doble de Inventario. El Inventario va primero para
+     * no chocar con el constructor público cuando el último argumento es null.
+     */
+    Personaje(Inventario inventario, String nombre, Apariencia apariencia, BusEventos busEventos) {
         super(SALUD_BASE, ATAQUE_BASE, DEFENSA_BASE, new Vector2(), RECARGA_ATAQUE_BASE);
         this.nombre = nombre;
         this.apariencia = apariencia != null ? apariencia : Apariencia.porDefecto();
@@ -305,6 +319,14 @@ public class Personaje extends Combatiente {
     /** Botín de un enemigo derrotado (punto 6): el enemigo lo entrega al inventario. */
     public boolean recogerBotin(Enemigo enemigo) {
         return enemigo != null && enemigo.entregarBotin(inventario);
+    }
+
+    /**
+     * Para Combate (Anexo G.2, pedido de M4 en la v4): ¿un objetivo a esta distancia está
+     * al alcance del ataque básico? Con arma equipada manda su alcance; sin arma, 48 px.
+     */
+    public boolean estaEnAlcanceDeAtaque(float distancia) {
+        return inventario.estaEnAlcanceConArma(distancia, ALCANCE_SIN_ARMA);
     }
 
     /** Rueda del mouse o clic sobre el espacio. */

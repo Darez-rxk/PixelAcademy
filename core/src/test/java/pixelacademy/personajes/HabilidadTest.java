@@ -14,7 +14,7 @@ class HabilidadTest {
 
     @BeforeEach
     void crear() {
-        personaje = new Personaje("Lia", null, new BusEventosEspia(), new InventarioDoble(0));
+        personaje = new Personaje(new InventarioDoble(0), "Lia", null, new BusEventosEspia());
     }
 
     @Test

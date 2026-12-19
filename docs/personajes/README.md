@@ -40,11 +40,11 @@ Lo que faltaba en el contrato v3 (constructor de Combatiente, lectura de Recompe
 
 ## 3. Pruebas
 
-`core/src/test/java/pixelacademy/personajes/` (JUnit 5): 64 pruebas para `Personaje`, `GestorHabilidades`, `Habilidad`, `EvolucionPersonaje` y `Apariencia`.
+`core/src/test/java/pixelacademy/personajes/` (JUnit 5): 66 pruebas para `Personaje`, `GestorHabilidades`, `Habilidad`, `EvolucionPersonaje` y `Apariencia`.
 
 Dobles de otros módulos (solo en `test`): `BusEventosEspia` (M0), `InventarioDoble` (M3), `InteractuableEspia` y `ReceptorDeObjetoDoble` (M2), `GestorMisionesEspia` (M5).
 
-Las 64 pasan compiladas con el `Combatiente` real de M4 (parche `combate_sesion1.patch`) y con las firmas v4 de `Recompensa`, `Inventario` y `VistaInventario` simuladas mientras M3 y M5 entregan su código.
+Las 66 pasan compiladas contra el código real de Combate, Inventario, Misiones y Mundo de `/mnt/project-files/codigo/`. El núcleo (`BusEventos`, `EventoJuego`) está simulado hasta que M0 lo entregue.
 
 ## 4. REPORTE DE INTEGRACIÓN (sesión 2, contrato v4)
 
@@ -55,22 +55,27 @@ Fecha: 19/12/2026
 Contrato base: versión 4
 Estado:
   Terminadas: Personaje, EvolucionPersonaje, Apariencia, GestorHabilidades, Habilidad,
-    DobleSalto, CarreraVeloz, RegeneracionMana, Direccion, AtributoVital (64 pruebas JUnit 5).
+    DobleSalto, CarreraVeloz, RegeneracionMana, Direccion, AtributoVital (66 pruebas JUnit 5, pasan contra el código real de M2, M3, M4 y M5).
   En curso: ninguna.
-  Pendientes: compilar contra el Inventario real (M3) y la Recompensa real (M5).
+  Pendientes: compilar contra el núcleo real (M0).
 Cambios en firmas públicas o protegidas: ninguno fuera de lo aprobado en la v4.
   Aplicado: constructor (nombre, apariencia, bus, catalogo) con super(100, 10, 5, (0,0), 0.40f);
   equiparHabilidad; registrarReceptores (EXPERIENCIA, PODER y OBJETO); actualizarRecarga
   redefinido; calcularSiguientePosicion y ubicarEn; recibirEntrega, recogerBotin,
   seleccionarObjeto, usarObjetoSeleccionado, descartarObjetoSeleccionado, mostrarInventarioEn,
-  registrarEstadoDeIngreso y restablecerEstadoDeIngreso; gets de pantalla.
+  registrarEstadoDeIngreso y restablecerEstadoDeIngreso; gets de pantalla;
+  estaEnAlcanceDeAtaque(distancia) con 48 px sin arma (pedido de M4).
+  El constructor acepta apariencia null (apariencia por defecto) y catálogo null (catálogo
+  vacío), y si el bus es null crea uno propio para el Inventario.
   Retirado: tieneNombre (rechazado). PERSONAJE_DERROTADO usa el nombre en minúsculas.
 Cambios que pido a otros módulos:
   - M4: ya se puede borrar el #Combatiente() vacío; Personaje llama a super(...) de 5 parámetros.
     Combatiente tiene un ubicarEn(Vector2) de paquete y Personaje uno público con la misma firma;
     no se pisan (paquetes distintos), pero conviene saberlo.
-  - M3: Personaje crea new Inventario(catalogo, bus). Mis pruebas crean el doble con
-    new CatalogoObjetos() y new BusEventos(): que ese constructor no exija un catálogo cargado.
+  - M3: su doble PersonajeFalso (pruebas) usa el constructor viejo Personaje(nombre, apariencia);
+    debe pasar a new Personaje("prueba", apariencia, bus, catalogo) o (…, null, null).
+  - M4: su Dobles.InventarioDoble hace super(null, bus), pero Inventario exige catálogo no nulo
+    (requireNonNull): 3 pruebas de EnemigoTest fallan con NullPointerException. Usar new CatalogoObjetos().
   - M0: llamar una vez por fotograma a personaje.actualizarRecarga(delta) (y que SistemaCombate
     no lo llame también). El punto de inicio del nivel se fija con personaje.ubicarEn(punto).
 Puntos de integración listos para probar: 1 (con el Combatiente real), 2, 6, 8 y 9 (con dobles).
