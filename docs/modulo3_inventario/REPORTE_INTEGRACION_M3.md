@@ -46,7 +46,7 @@ Fecha: 19/12/2026
 Contrato base: versión 4
 Estado:
   Terminadas: todas las clases del módulo, incluidas VistaInventario y la conservación por reinicio (RN-40).
-  En curso: Inventario.recibirRecompensa (espera los getters de Recompensa de M5).
+  Inventario.recibirRecompensa usa getId, getTipo, getIdReferencia y getCantidad (v4); compila contra M5.
   Pendientes: exportar y restaurar para GestorGuardado (fuera del MVP según M0).
 Cambios en firmas públicas o protegidas: ninguno nuevo. Se implementaron las firmas aprobadas en v4:
   +Inventario(catalogo, bus), «interface» VistaInventario, +mostrarEn(vista), +estaEnAlcanceConArma(distancia, alcanceBase),

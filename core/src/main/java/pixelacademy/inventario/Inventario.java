@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import pixelacademy.misiones.Recompensa;
+import pixelacademy.misiones.TipoRecompensa;
 import pixelacademy.mundo.ReceptorDeObjeto;
 import pixelacademy.nucleo.BusEventos;
 import pixelacademy.nucleo.EventoJuego;
@@ -146,21 +147,24 @@ public class Inventario implements ReceptorRecompensa {
     }
 
     /**
-     * Punto 9 (OBJETO → Inventario). Pendiente: M0 aprobó getTipo, getIdReferencia y
-     * getCantidad en Recompensa (M5); cuando estén en el código, este método
-     * delegará en recibirObjetosDeRecompensa.
+     * Punto 9 (OBJETO → Inventario). idEntrega = "recompensa_" + id (contrato v4),
+     * así una recompensa reclamada dos veces no duplica objetos (RN-14). Si no
+     * cabe, devuelve false y la recompensa queda pendiente (RN-18).
      */
     @Override
     public boolean recibirRecompensa(Recompensa recompensa) {
-        return false;
+        if (recompensa == null || recompensa.getTipo() != TipoRecompensa.OBJETO) {
+            return false;
+        }
+        return recibirObjetosDeRecompensa(recompensa.getId(), recompensa.getIdReferencia(),
+                recompensa.getCantidad());
     }
 
-    /** Lógica lista para el punto 9: idEntrega único por recompensa (RN-14). */
     boolean recibirObjetosDeRecompensa(String idRecompensa, String idObjeto, int cantidad) {
         if (idRecompensa == null || cantidad < 1) {
             return false;
         }
-        return recibirEntrega("recompensa:" + idRecompensa, Collections.nCopies(cantidad, idObjeto));
+        return recibirEntrega("recompensa_" + idRecompensa, Collections.nCopies(cantidad, idObjeto));
     }
 
     // ---------------- Utilización (rfuo8 a rfuo13) ----------------
