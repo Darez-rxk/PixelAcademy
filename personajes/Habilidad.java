@@ -1,22 +1,78 @@
 package pixelacademy.personajes;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-
+/**
+ * Habilidad dinámica del personaje (rfh12 a rfh15, Anexo A.3).
+ *
+ * Patrón Método Plantilla: ejecutar() fija el algoritmo común (recarga, validación y
+ * descuento de maná con Personaje.consumirMana) y cada subclase solo define su efecto
+ * en aplicarEfecto(). Así una habilidad nueva se agrega sin tocar esta clase (OCP) y
+ * ninguna subclase puede saltarse la validación de maná (rfh15, LSP).
+ */
 public abstract class Habilidad {
-    private String nombre;
-    private int costoMana;
-    private float duracion;
-    private float tiempoRecarga;
+    private final String nombre;
+    private final int costoMana;
+    private final float duracion;
+    private final float tiempoRecarga;
     private float tiempoRestante;
 
-    public boolean ejecutar(Personaje personaje) { return false; /* TODO */ }
+    /** Margen para errores de redondeo de float al sumar fotogramas (1/60 s). */
+    static final float MARGEN_TIEMPO = 1e-4f;
+
+    Habilidad(String nombre, int costoMana, float duracion, float tiempoRecarga) {
+        this.nombre = nombre;
+        this.costoMana = costoMana;
+        this.duracion = duracion;
+        this.tiempoRecarga = tiempoRecarga;
+        this.tiempoRestante = 0f;
+    }
+
+    /**
+     * CU-PER-013 usarHabilidad con CU-PER-014 validarYDescontarMana.
+     * Si la habilidad está en recarga o Personaje rechaza el costo (acciones
+     * deshabilitadas o maná insuficiente), no aplica efectos ni descuenta maná.
+     */
+    public boolean ejecutar(Personaje personaje) {
+        if (personaje == null || !estaDisponible()) {
+            return false;
+        }
+        if (!personaje.consumirMana(costoMana)) {
+            return false;
+        }
+        aplicarEfecto(personaje);
+        tiempoRestante = tiempoRecarga;
+        return true;
+    }
+
     protected abstract void aplicarEfecto(Personaje personaje);
-    public boolean estaDisponible() { return false; /* TODO */ }
-    public void actualizarRecarga(float delta) { /* TODO */ }
+
+    /** true cuando terminó su tiempo de recarga. */
+    public boolean estaDisponible() {
+        return tiempoRestante <= 0f;
+    }
+
+    public void actualizarRecarga(float delta) {
+        if (delta > 0f && tiempoRestante > 0f) {
+            tiempoRestante = descontar(tiempoRestante, delta);
+        }
+    }
+
+    /** Resta delta a un temporizador; por debajo del margen de redondeo queda en cero. */
+    static float descontar(float tiempo, float delta) {
+        float resto = tiempo - delta;
+        return resto <= MARGEN_TIEMPO ? 0f : resto;
+    }
+
+    /** Duración del efecto, para las subclases con efecto sostenido. */
+    float duracionEfecto() {
+        return duracion;
+    }
+
+    /** Pide una acción en vez de exponer el nombre: "¿eres esta habilidad?". */
+    boolean tieneNombre(String otroNombre) {
+        return nombre.equals(otroNombre);
+    }
+
+    boolean esMismaQue(Habilidad otra) {
+        return otra != null && tieneNombre(otra.nombre);
+    }
 }

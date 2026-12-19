@@ -1,18 +1,41 @@
 package pixelacademy.personajes;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-
+/**
+ * Rasgos físicos del personaje (rfcp2, CU-PER-002, Anexo A.1).
+ * Objeto de valor inmutable: para cambiar la apariencia se crea una nueva y se
+ * entrega a Personaje.personalizarApariencia.
+ */
 public class Apariencia {
-    private String colorCabello;
-    private String colorOjos;
-    private String colorPiel;
-    private String estiloVestimenta;
+    /**
+     * Valor que toma un rasgo no seleccionado (rfcp2: "valores de apariencia por defecto").
+     * PROVISIONAL: el ERS no define las opciones disponibles ni los valores por defecto.
+     */
+    static final String POR_DEFECTO = "predeterminado";
 
-    public Apariencia(String cabello, String ojos, String piel, String vestimenta) { /* TODO */ }
+    private final String colorCabello;
+    private final String colorOjos;
+    private final String colorPiel;
+    private final String estiloVestimenta;
+
+    public Apariencia(String cabello, String ojos, String piel, String vestimenta) {
+        this.colorCabello = valorOPorDefecto(cabello);
+        this.colorOjos = valorOPorDefecto(ojos);
+        this.colorPiel = valorOPorDefecto(piel);
+        this.estiloVestimenta = valorOPorDefecto(vestimenta);
+    }
+
+    /** Apariencia con todos los rasgos por defecto (CU-PER-002, escenario alternativo 1). */
+    static Apariencia porDefecto() {
+        return new Apariencia(null, null, null, null);
+    }
+
+    private static String valorOPorDefecto(String rasgo) {
+        return (rasgo == null || rasgo.isBlank()) ? POR_DEFECTO : rasgo.trim();
+    }
+
+    /** Usado por las pruebas y por la vista previa: compara rasgo por rasgo. */
+    boolean tieneRasgos(String cabello, String ojos, String piel, String vestimenta) {
+        return colorCabello.equals(cabello) && colorOjos.equals(ojos)
+                && colorPiel.equals(piel) && estiloVestimenta.equals(vestimenta);
+    }
 }

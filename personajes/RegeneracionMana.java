@@ -1,14 +1,19 @@
 package pixelacademy.personajes;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-
+/**
+ * Regeneración de maná (Anexo A.3): recupera 2 de maná por segundo durante 5 s
+ * (10 en total) sin superar el maná máximo (rfa10). Costo 2 de maná, recarga 15 s.
+ */
 public class RegeneracionMana extends Habilidad {
+    static final String ID = "regeneracion_mana";
+    static final int MANA_POR_SEGUNDO = 2;
 
-    @Override protected void aplicarEfecto(Personaje personaje) { /* TODO */ }
+    public RegeneracionMana() {
+        super(ID, 2, 5f, 15f);
+    }
+
+    @Override
+    protected void aplicarEfecto(Personaje personaje) {
+        personaje.regenerarMana(MANA_POR_SEGUNDO, duracionEfecto());
+    }
 }

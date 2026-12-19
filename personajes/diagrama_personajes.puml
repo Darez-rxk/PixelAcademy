@@ -1,0 +1,130 @@
+@startuml Modulo1_Personajes
+' Pixel Academy · Módulo 1 · Personajes (pixelacademy.personajes)
+' Basado en contrato_integracion_v3. Lo marcado «propuesto» espera aprobación del chat de integración.
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "pixelacademy.combate" {
+  abstract class Combatiente
+}
+package "pixelacademy.inventario" {
+  class Inventario
+}
+package "pixelacademy.nucleo" {
+  interface ReceptorRecompensa {
+    +recibirRecompensa(recompensa: Recompensa): boolean
+  }
+  class BusEventos
+}
+package "pixelacademy.mundo" {
+  interface Interactuable
+}
+
+package "pixelacademy.personajes" {
+  class Personaje {
+    -nombre: String
+    -manaActual: int
+    -manaMaximo: int
+    -tiempoInvulnerable: float
+    +Personaje(nombre: String, apariencia: Apariencia, bus: BusEventos) «propuesto»
+    -inicializarAtributosBase(): void
+    +personalizarApariencia(apariencia: Apariencia): void
+    +recibirDanio(danio: int): void
+    #alSerDerrotado(): void
+    #calcularAtaque(): int
+    +recuperar(atributo: AtributoVital, cantidad: int): boolean
+    +aplicarEvolucion(atributo: AtributoVital, cantidad: int): boolean
+    +consumirMana(costo: int): boolean
+    +puedeActuar(): boolean
+    +reaparecer(puntoInicio: Vector2): void
+    +usarHabilidad(ranura: int): boolean
+    +mover(direccion: Direccion, delta: float): void
+    +saltar(): void
+    +interactuar(elemento: Interactuable): void
+    +actualizarRecarga(delta: float): void «redefinido»
+    +equiparHabilidad(idHabilidad: String, ranura: int): boolean «propuesto»
+    +registrarReceptores(gestor: GestorMisiones): void «propuesto»
+    +tieneNombre(nombre: String): boolean «propuesto»
+  }
+
+  class EvolucionPersonaje {
+    -TOPE_SALUD: int = 200 {static}
+    -TOPE_MANA: int = 50 {static}
+    -experiencia: int
+    -mejorasAplicadas: int
+    +autorizarMejora(atributo: AtributoVital, nuevoMaximo: int): boolean
+    +ganarExperiencia(puntos: int): void
+    +recibirRecompensa(recompensa: Recompensa): boolean
+  }
+
+  class Apariencia {
+    -colorCabello: String
+    -colorOjos: String
+    -colorPiel: String
+    -estiloVestimenta: String
+    +Apariencia(cabello: String, ojos: String, piel: String, vestimenta: String)
+  }
+
+  class GestorHabilidades {
+    -MAX_EQUIPADAS: int = 3 {static}
+    +desbloquear(habilidad: Habilidad): void
+    +equipar(habilidad: Habilidad, ranura: int): boolean
+    +activar(ranura: int, personaje: Personaje): boolean
+    +actualizarRecargas(delta: float): void
+    +recibirRecompensa(recompensa: Recompensa): boolean
+    -estaDesbloqueada(nombre: String): boolean
+  }
+
+  abstract class Habilidad {
+    -nombre: String
+    -costoMana: int
+    -duracion: float
+    -tiempoRecarga: float
+    -tiempoRestante: float
+    +ejecutar(personaje: Personaje): boolean
+    #{abstract} aplicarEfecto(personaje: Personaje): void
+    +estaDisponible(): boolean
+    +actualizarRecarga(delta: float): void
+  }
+
+  class DobleSalto {
+    #aplicarEfecto(personaje: Personaje): void
+  }
+  class CarreraVeloz {
+    #aplicarEfecto(personaje: Personaje): void
+  }
+  class RegeneracionMana {
+    #aplicarEfecto(personaje: Personaje): void
+  }
+
+  enum Direccion {
+    ARRIBA
+    ABAJO
+    IZQUIERDA
+    DERECHA
+  }
+  enum AtributoVital {
+    SALUD
+    MANA
+  }
+}
+
+Combatiente <|-- Personaje
+ReceptorRecompensa <|.. EvolucionPersonaje
+ReceptorRecompensa <|.. GestorHabilidades
+Habilidad <|-- DobleSalto
+Habilidad <|-- CarreraVeloz
+Habilidad <|-- RegeneracionMana
+
+Personaje *-- "1" Apariencia
+Personaje *-- "1" GestorHabilidades
+Personaje *-- "1" Inventario
+Personaje *-- "1" EvolucionPersonaje
+Personaje --> "1" BusEventos : publica >
+GestorHabilidades --> "0..*" Habilidad : desbloqueadas
+GestorHabilidades --> "0..3" Habilidad : equipadas
+Personaje ..> Direccion
+Personaje ..> AtributoVital
+Personaje ..> Interactuable
+@enduml

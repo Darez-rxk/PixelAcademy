@@ -1,14 +1,18 @@
 package pixelacademy.personajes;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-
+/**
+ * Doble salto (Anexo A.3): permite un salto adicional en el aire.
+ * Costo 4 de maná, efecto instantáneo, recarga 1 s.
+ */
 public class DobleSalto extends Habilidad {
+    static final String ID = "doble_salto";
 
-    @Override protected void aplicarEfecto(Personaje personaje) { /* TODO */ }
+    public DobleSalto() {
+        super(ID, 4, 0f, 1f);
+    }
+
+    @Override
+    protected void aplicarEfecto(Personaje personaje) {
+        personaje.saltarEnElAire();
+    }
 }

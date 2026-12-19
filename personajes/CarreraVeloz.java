@@ -1,14 +1,20 @@
 package pixelacademy.personajes;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-
+/**
+ * Carrera veloz (Anexo A.3): +50 % de velocidad durante 3 s y 0,25 s de
+ * invulnerabilidad al esquivar (RN-29). Costo 6 de maná, recarga 5 s.
+ */
 public class CarreraVeloz extends Habilidad {
+    static final String ID = "carrera_veloz";
+    static final float MULTIPLICADOR_VELOCIDAD = 1.5f;
+    static final float INVULNERABILIDAD = 0.25f;
 
-    @Override protected void aplicarEfecto(Personaje personaje) { /* TODO */ }
+    public CarreraVeloz() {
+        super(ID, 6, 3f, 5f);
+    }
+
+    @Override
+    protected void aplicarEfecto(Personaje personaje) {
+        personaje.acelerar(MULTIPLICADOR_VELOCIDAD, duracionEfecto(), INVULNERABILIDAD);
+    }
 }
