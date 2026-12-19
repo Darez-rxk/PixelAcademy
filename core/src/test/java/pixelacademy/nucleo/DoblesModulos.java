@@ -68,6 +68,10 @@ final class DoblesModulos {
     static class SistemaCombateDoble extends SistemaCombate {
         final List<EventoJuego> eventos = new ArrayList<>();
 
+        SistemaCombateDoble() {
+            super(List.of());
+        }
+
         @Override public void alRecibirEvento(EventoJuego evento) { eventos.add(evento); }
     }
 }

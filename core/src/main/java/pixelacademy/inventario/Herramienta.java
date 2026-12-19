@@ -1,16 +1,35 @@
 package pixelacademy.inventario;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
-
+/**
+ * Herramienta usada sobre un elemento del escenario (rfuo10). Se conserva
+ * después de usarse (RN-36). Mundo decide si la acepta preguntando
+ * esCompatibleCon(idElemento) (punto 5).
+ */
 public class Herramienta extends Objeto implements UtilizableEnEscenario {
-    private String tipoCompatible;
+    private final String tipoCompatible;
 
-    @Override public boolean esCompatibleCon(String idElemento) { return false; /* TODO */ }
-    @Override public boolean seConsumeAlUsar() { return false; /* TODO */ }
+    Herramienta(String id, String nombre, String descripcion, String tipoCompatible) {
+        super(id, nombre, descripcion, false);
+        this.tipoCompatible = tipoCompatible;
+    }
+
+    /**
+     * Compatible si el id del elemento es el tipo o empieza por "tipo_"
+     * (p. ej. "barricada" o "barricada_lab_01"). Supuesto pendiente de confirmar con Mundo.
+     */
+    @Override
+    public boolean esCompatibleCon(String idElemento) {
+        return idElemento != null
+                && (idElemento.equals(tipoCompatible) || idElemento.startsWith(tipoCompatible + "_"));
+    }
+
+    @Override
+    public boolean seConsumeAlUsar() {
+        return false;   // RN-36
+    }
+
+    @Override
+    String nombreTipo() {
+        return "Herramienta";
+    }
 }

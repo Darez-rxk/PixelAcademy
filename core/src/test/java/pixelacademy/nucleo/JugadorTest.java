@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import pixelacademy.misiones.GestorGuardado;
+import pixelacademy.misiones.GestorMisiones;
 import pixelacademy.misiones.Progreso;
 import pixelacademy.nucleo.DoblesModulos.GestorMisionesDoble;
 import pixelacademy.nucleo.DoblesModulos.NivelDoble;
@@ -20,7 +21,7 @@ class JugadorTest {
 
     private final NivelDoble nivel1 = new NivelDoble(true);
     private final Juego juego = new Juego(new BusEventos(), List.of(nivel1), new SistemaCombateDoble(),
-            new GestorMisionesDoble(), new Progreso(), new GestorGuardado(), PersonajeDoble::new);
+            new GestorMisionesDoble(), new Progreso(), new GestorGuardado(new GestorMisiones(), new Progreso()), PersonajeDoble::new);
     private final Jugador jugador = new Jugador(juego);
 
     @Test

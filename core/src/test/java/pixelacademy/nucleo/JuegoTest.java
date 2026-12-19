@@ -9,6 +9,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.util.List;
 
 import pixelacademy.misiones.GestorGuardado;
+import pixelacademy.misiones.GestorMisiones;
 import pixelacademy.misiones.Progreso;
 import pixelacademy.misiones.TipoRecompensa;
 import pixelacademy.nucleo.DoblesModulos.GestorMisionesDoble;
@@ -40,7 +41,7 @@ class JuegoTest {
         combate = new SistemaCombateDoble();
         misiones = new GestorMisionesDoble();
         juego = new Juego(bus, List.of(nivel1, nivel2, nivel3), combate, misiones,
-                new Progreso(), new GestorGuardado(), PersonajeDoble::new);
+                new Progreso(), new GestorGuardado(new GestorMisiones(), new Progreso()), PersonajeDoble::new);
     }
 
     private PersonajeDoble crearYSeleccionar(String nombre) {

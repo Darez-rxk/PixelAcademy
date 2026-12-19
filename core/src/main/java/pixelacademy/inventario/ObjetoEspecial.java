@@ -1,13 +1,17 @@
 package pixelacademy.inventario;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
-
+/**
+ * Objeto especial (p. ej. sello_excelencia_epn). Se usa según su finalidad y no
+ * se descarta cuando es esencial para el progreso (Anexo C.4, RN-38).
+ */
 public class ObjetoEspecial extends Objeto {
 
+    ObjetoEspecial(String id, String nombre, String descripcion, boolean esencial) {
+        super(id, nombre, descripcion, esencial);
+    }
+
+    @Override
+    String nombreTipo() {
+        return "Objeto especial";
+    }
 }
