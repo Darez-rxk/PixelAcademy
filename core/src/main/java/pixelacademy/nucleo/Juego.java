@@ -233,6 +233,7 @@ public class Juego implements ObservadorEventos {
         ElementoEscenario elemento = escenario.buscarElementoCercano(posicion);
         if (elemento instanceof Interactuable interactuable) {
             personajeActivo.interactuar(interactuable);
+            mensaje = elemento.getUltimoMensaje();   // "Casillero abierto", diálogo del NPC...
         }
     }
 
@@ -311,6 +312,16 @@ public class Juego implements ObservadorEventos {
     /** Texto que la pantalla debe mostrar ("" si no hay). */
     public String consultarMensaje() {
         return mensaje;
+    }
+
+    /** Para el HUD de misiones (rfmp4): delega en GestorMisiones. */
+    public List<String> describirMisiones() {
+        return gestorMisiones.describirMisionesActivas();
+    }
+
+    /** Avisos emergentes de misiones y logros (rfmp5, RN-21). */
+    public List<String> tomarNotificaciones() {
+        return gestorMisiones.tomarNotificaciones();
     }
 
     /** Para la pantalla (regla 5): personaje y nivel que se dibujan. */

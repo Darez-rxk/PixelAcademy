@@ -90,7 +90,9 @@ public class Nivel implements ReceptorRecompensa {
 
     /**
      * rfmn4 y rfmn10: ubica al personaje en el punto de inicio del nivel y reinicia a
-     * los enemigos comunes (RN-33, RN-41). Personaje restablece sus atributos (rfa9).
+     * los enemigos comunes (RN-33, RN-41). Tras una derrota usa reaparecer, que además
+     * restablece sus atributos (rfa9). Al iniciar o reiniciar el nivel usa ubicarEn,
+     * que conserva salud y maná (RN-05).
      */
     public void reubicar(Personaje personaje) {
         if (puntoInicio == null) {
@@ -99,7 +101,11 @@ public class Nivel implements ReceptorRecompensa {
         }
         ultimoMensaje = "";
         escenarioActual = escenarios.get(0);
-        personaje.reaparecer(new Vector2(puntoInicio));
+        if (personaje.estaDerrotado()) {
+            personaje.reaparecer(new Vector2(puntoInicio));
+        } else {
+            personaje.ubicarEn(new Vector2(puntoInicio));
+        }
         escenarios.forEach(Escenario::reiniciarEnemigos);
     }
 

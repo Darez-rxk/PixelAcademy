@@ -16,6 +16,7 @@ public final class Lwjgl3Launcher {
         config.setWindowedMode(1366, 768);   // resolución mínima del ERS (3.1.2)
         config.useVsync(true);
         config.setForegroundFPS(60);
-        new Lwjgl3Application(new PixelAcademyApp(), config);
+        boolean prototipo = args.length > 0 && args[0].equals("prototipo");
+        new Lwjgl3Application(new PixelAcademyApp(prototipo), config);
     }
 }

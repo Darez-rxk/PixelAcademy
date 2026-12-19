@@ -69,10 +69,20 @@ class NivelTest {
     void reubicarLlevaAlPuntoDeInicioYReiniciaComunes_rfmn4_rfmn10_RN41() {
         Nivel nivel = nivel(EstadoNivel.DESBLOQUEADO, v(64, 240));
         jefe.derrotado = true;
+        personaje.derrotado = true;
         nivel.reubicar(personaje);
         assertEquals(List.of(v(64, 240)), personaje.reapariciones);
+        assertTrue(personaje.ubicaciones.isEmpty());
         assertEquals(1, comun.reinicios);
         assertEquals(0, jefe.reinicios);
+    }
+
+    @Test
+    void alIniciarElNivelUbicaSinRestablecerAtributos_rfmn4_RN05() {
+        Nivel nivel = nivel(EstadoNivel.DESBLOQUEADO, v(64, 240));
+        nivel.reubicar(personaje);
+        assertEquals(List.of(v(64, 240)), personaje.ubicaciones);
+        assertTrue(personaje.reapariciones.isEmpty());
     }
 
     @Test

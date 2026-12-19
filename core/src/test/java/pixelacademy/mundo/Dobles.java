@@ -33,6 +33,12 @@ final class Dobles {
         final List<Float> danioPorcentual = new ArrayList<>();
         final List<String> entregas = new ArrayList<>();
         boolean aceptaEntregas = true;
+        boolean derrotado;
+
+        @Override
+        public boolean estaDerrotado() {
+            return derrotado;
+        }
 
         PersonajeDoble() {
             super("prueba", new Apariencia("negro", "cafe", "media", "casual"),
