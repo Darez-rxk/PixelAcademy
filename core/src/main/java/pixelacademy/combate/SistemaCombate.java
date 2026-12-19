@@ -28,6 +28,8 @@ import pixelacademy.personajes.Personaje;
 public class SistemaCombate implements ObservadorEventos, ReceptorRecompensa {
     /** Alcance del ataque básico sin arma (Anexo G.2). */
     static final float ALCANCE_BASE = 48f;
+    /** Mayor alcance de arma del Anexo C.3 (herramienta_laser): radio para pedir candidatos al Escenario. */
+    static final float ALCANCE_MAXIMO_ARMA = 180f;
     /** Radio para pedir al Escenario todos sus enemigos en cada fotograma. */
     static final float RADIO_TODO_EL_ESCENARIO = Float.MAX_VALUE;
 
@@ -62,7 +64,8 @@ public class SistemaCombate implements ObservadorEventos, ReceptorRecompensa {
 
     /**
      * Ataque básico del jugador (CU-COM-005): golpea a todos los enemigos dentro del
-     * alcance y, si hay una barricada cerca, le notifica 1 golpe (RN-28).
+     * alcance del arma equipada (lo decide Personaje con su Inventario, Anexo G.2; sin arma,
+     * 48 px) y, si hay una barricada cerca, le notifica 1 golpe (RN-28).
      */
     public void procesarAtaquePersonaje(Personaje personaje, Escenario escenario) {
         if (personaje == null || escenario == null) return;
@@ -70,13 +73,15 @@ public class SistemaCombate implements ObservadorEventos, ReceptorRecompensa {
 
         Combatiente atacante = personaje; // los métodos internos del paquete se ven desde Combatiente
         Vector2 posicion = personaje.getPosicion();
-        for (Enemigo enemigo : enemigosDe(escenario, posicion, ALCANCE_BASE)) {
-            if (!enemigo.estaDerrotado() && enemigo.estaEnJuego()) atacante.golpear(enemigo);
+        for (Enemigo enemigo : enemigosDe(escenario, posicion, ALCANCE_MAXIMO_ARMA)) {
+            if (enemigo.estaDerrotado() || !enemigo.estaEnJuego()) continue;
+            if (personaje.estaEnAlcanceDeAtaque(enemigo.distanciaA(posicion))) atacante.golpear(enemigo);
         }
         ElementoEscenario cercano = escenario.buscarElementoCercano(posicion);
         if (cercano instanceof Barricada barricada) barricada.recibirGolpe();
 
-        atacante.iniciarRecarga(); // rfhc12: la recarga corre aunque no haya impacto
+        // rfhc12: la recarga corre aunque no haya impacto; dura lo que diga el arma (Anexo C.3).
+        atacante.iniciarRecarga(personaje.calcularRecargaDeAtaque());
     }
 
     /** CU-COM-008: bloquea ataques del jugador y manda a los enemigos a RETORNANDO. Idempotente. */

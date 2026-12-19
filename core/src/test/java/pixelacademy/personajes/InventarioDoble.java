@@ -72,6 +72,11 @@ class InventarioDoble extends Inventario {
         return distancia <= alcanceBase + bonoArma;
     }
 
+    @Override
+    public float calcularRecargaConArma(float recargaBase) {
+        return recargaBase * 1.5f;
+    }
+
     int ultimoAtaqueBaseRecibido() {
         return ultimoAtaqueBaseRecibido;
     }

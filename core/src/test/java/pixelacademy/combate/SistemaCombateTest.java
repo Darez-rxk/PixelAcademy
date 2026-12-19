@@ -39,7 +39,30 @@ class SistemaCombateTest {
         sistema.procesarAtaquePersonaje(personaje, escenario);
         assertEquals(32, cerca.getSaludActual(), "máx(1, 10 - 2) = 8");
         assertEquals(40, lejos.getSaludActual());
-        assertEquals(SistemaCombate.ALCANCE_BASE, escenario.ultimoAlcancePedido);
+    }
+
+    @Test
+    void conArmaLaRecargaLaDecidePersonaje_AnexoC3() {
+        personaje.recarga = 0.8f; // herramienta_laser
+        Enemigo e = enemigoEn(10);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        sistema.actualizar(0.5f, personaje, escenario);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        assertEquals(32, e.getSaludActual(), "a los 0,5 s el láser sigue en recarga");
+        sistema.actualizar(0.3f, personaje, escenario);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        assertEquals(24, e.getSaludActual());
+    }
+
+    @Test
+    void conArmaElAlcanceLoDecidePersonaje_AnexoC3() {
+        personaje.alcance = 60f; // manual_algoritmos
+        Enemigo a60 = enemigoEn(60);
+        Enemigo a61 = enemigoEn(61);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        assertEquals(32, a60.getSaludActual());
+        assertEquals(40, a61.getSaludActual());
+        assertEquals(SistemaCombate.ALCANCE_MAXIMO_ARMA, escenario.ultimoAlcancePedido);
     }
 
     @Test

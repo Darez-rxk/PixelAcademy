@@ -329,6 +329,15 @@ public class Personaje extends Combatiente {
         return inventario.estaEnAlcanceConArma(distancia, ALCANCE_SIN_ARMA);
     }
 
+    /**
+     * Para Combate (Anexo C.3, G.2, RN-25): recarga del ataque básico con el arma
+     * equipada; sin arma, 0,40 s. Combate la usa al iniciar la recarga tras cada ataque,
+     * porque la recarga de Combatiente es privada y fija desde su constructor.
+     */
+    public float calcularRecargaDeAtaque() {
+        return inventario.calcularRecargaConArma(RECARGA_ATAQUE_BASE);
+    }
+
     /** Rueda del mouse o clic sobre el espacio. */
     public void seleccionarObjeto(int indice) {
         inventario.seleccionarSlot(indice);
