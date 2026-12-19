@@ -71,7 +71,7 @@ class GestorHabilidadesTest {
 
     @Test
     void activarUnaRanuraVaciaDevuelveFalse() {
-        Personaje personaje = new Personaje("Lia", null, bus, new InventarioDoble(0));
+        Personaje personaje = new Personaje(new InventarioDoble(0), "Lia", null, bus);
         assertFalse(gestor.activar(1, personaje));
         assertFalse(gestor.activar(7, personaje));
     }
