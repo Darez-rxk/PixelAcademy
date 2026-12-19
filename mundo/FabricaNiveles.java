@@ -1,9 +1,11 @@
 package pixelacademy.mundo;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import com.badlogic.gdx.math.Vector2;
+import pixelacademy.combate.CatalogoEnemigos;
 import pixelacademy.combate.Enemigo;
 import pixelacademy.combate.Jefe;
 import pixelacademy.nucleo.BusEventos;
@@ -11,9 +13,11 @@ import pixelacademy.nucleo.BusEventos;
 /**
  * Construye los tres niveles del Anexo B.1 con sus escenarios.
  *
- * Decisión de diseño (punto 3, propuesta): Combate crea los enemigos y jefes (con sus
- * datos del Anexo D) y Juego se los pasa aquí agrupados por id de escenario. Así Mundo
- * no conoce cómo se construye un enemigo (DIP) y Combate no conoce los mapas.
+ * Punto 3 (contrato v4): FabricaNiveles crea los enemigos comunes con
+ * CatalogoEnemigos.crearEnemigo en los escenarios del Anexo D.1; Juego crea los 3 jefes
+ * y los pasa en jefesPorNivel, y aquí se agregan al escenario que les corresponde.
+ * Mundo no conoce los datos de cada enemigo (los tiene Combate) y Combate no conoce los mapas.
+ * La cantidad (2 por escenario) y las posiciones de aparición son PROVISIONALES.
  *
  * MVP: el Nivel 1 tiene sus cinco escenarios con un ejemplo de cada elemento. La
  * distribución, tamaños, NPC y diálogos son PROVISIONALES: el ERS no define los mapas.
@@ -28,15 +32,19 @@ public final class FabricaNiveles {
     }
 
     /**
-     * @param enemigosPorEscenario enemigos ya creados por Combate, por id de escenario
-     *                             (el jefe va también en la lista de su escenario)
-     * @param jefesPorNivel        jefe final de cada nivel (1, 2 y 3)
+     * @param enemigosPorEscenario enemigos adicionales por id de escenario (normalmente
+     *                             Map.of(); sirve para pruebas o niveles de demostración)
+     * @param jefesPorNivel        jefe final de cada nivel (1, 2 y 3), creado por Juego
      */
     public static List<Nivel> crearNiveles(BusEventos bus,
                                            Map<String, List<Enemigo>> enemigosPorEscenario,
                                            Map<Integer, Jefe> jefesPorNivel) {
-        Map<String, List<Enemigo>> enemigos = enemigosPorEscenario == null ? Map.of() : enemigosPorEscenario;
+        if (bus == null) {
+            throw new IllegalArgumentException("FabricaNiveles necesita el bus de eventos");
+        }
         Map<Integer, Jefe> jefes = jefesPorNivel == null ? Map.of() : jefesPorNivel;
+        Map<String, List<Enemigo>> enemigos = poblarEnemigos(bus,
+                enemigosPorEscenario == null ? Map.of() : enemigosPorEscenario, jefes);
         List<Nivel> niveles = new ArrayList<>();
         niveles.add(crearNivel1(bus, enemigos, jefes.get(1)));
         niveles.add(crearNivelVacio(2, "Facultad de Ingeniería Mecánica", bus, enemigos, jefes.get(2),
@@ -120,6 +128,45 @@ public final class FabricaNiveles {
             conectar(escenarios.get(i + 1), v(20, 240), escenarios.get(i), v(740, 240), "", bus);
         }
         return new Nivel(numero, nombre, EstadoNivel.BLOQUEADO, INICIO_NIVEL, escenarios, jefe);
+    }
+
+    /** Anexo D.1: qué enemigo común aparece en cada escenario, y dónde está cada jefe. */
+    private static final Map<String, String> COMUNES_POR_ESCENARIO = Map.ofEntries(
+            Map.entry("nivel1_patio", "estudiante_rival"),
+            Map.entry("nivel1_pasillo", "estudiante_rival"),
+            Map.entry("nivel1_aula", "ayudante_catedra"),
+            Map.entry("nivel1_cafeteria", "ayudante_catedra"),
+            Map.entry("nivel2_patio", "tecnico_taller"),
+            Map.entry("nivel2_pasillo", "tecnico_taller"),
+            Map.entry("nivel2_biblioteca", "profesor_estricto"),
+            Map.entry("nivel3_pasillo", "guardia_campus"),
+            Map.entry("nivel3_oficinas_administrativas", "guardia_campus"),
+            Map.entry("nivel3_aula", "asistente_administrativo"),
+            Map.entry("nivel3_auditorio", "asistente_administrativo"));
+    private static final Map<Integer, String> ESCENARIO_DEL_JEFE = Map.of(
+            1, "nivel1_laboratorio_computacion",
+            2, "nivel2_laboratorio_ingenieria",
+            3, "nivel3_oficina_direccion");
+    /** PROVISIONAL: puntos de aparición libres de muros en todos los escenarios. */
+    private static final List<Vector2> APARICIONES = List.of(new Vector2(600, 130), new Vector2(600, 350));
+
+    private static Map<String, List<Enemigo>> poblarEnemigos(BusEventos bus, Map<String, List<Enemigo>> extra,
+                                                             Map<Integer, Jefe> jefes) {
+        Map<String, List<Enemigo>> resultado = new HashMap<>();
+        COMUNES_POR_ESCENARIO.forEach((escenario, idEntidad) -> {
+            List<Enemigo> lista = resultado.computeIfAbsent(escenario, k -> new ArrayList<>());
+            for (Vector2 aparicion : APARICIONES) {
+                lista.add(CatalogoEnemigos.crearEnemigo(idEntidad, new Vector2(aparicion), bus));
+            }
+        });
+        jefes.forEach((nivel, jefe) -> {
+            String escenario = ESCENARIO_DEL_JEFE.get(nivel);
+            if (escenario != null && jefe != null) {
+                resultado.computeIfAbsent(escenario, k -> new ArrayList<>()).add(jefe);
+            }
+        });
+        extra.forEach((escenario, lista) -> resultado.computeIfAbsent(escenario, k -> new ArrayList<>()).addAll(lista));
+        return resultado;
     }
 
     private static void conectar(Escenario origen, Vector2 posicion, Escenario destino, Vector2 llegada,

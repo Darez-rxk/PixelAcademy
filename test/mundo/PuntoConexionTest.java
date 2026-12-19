@@ -29,6 +29,8 @@ class PuntoConexionTest {
         assertTrue(punto.puedeCruzar(personaje));
         punto.cruzar(personaje);
         assertEquals(1, bus.publicados.size());
+        assertEquals(List.of(v(50, 50)), personaje.ubicaciones);
+        assertTrue(personaje.reapariciones.isEmpty());
     }
 
     @Test
@@ -41,6 +43,7 @@ class PuntoConexionTest {
         assertFalse(punto.puedeCruzar(personaje));
         punto.cruzar(personaje);
         assertTrue(bus.publicados.isEmpty());
+        assertTrue(personaje.ubicaciones.isEmpty());
 
         puerta.interactuar(personaje);
         assertTrue(punto.puedeCruzar(personaje));

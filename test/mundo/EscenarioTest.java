@@ -124,8 +124,14 @@ class EscenarioTest {
     }
 
     @Test
-    void buscarEnemigosEnRangoNuncaDevuelveNull_punto4() {
-        Escenario escenario = new Escenario("a", "A", 10, 10, true, List.of(), List.of(new EnemigoDoble()));
-        assertNotNull(escenario.buscarEnemigosEnRango(v(0, 0), 48));
+    void buscaEnemigosVivosDentroDelAlcance_punto4() {
+        EnemigoDoble cerca = new EnemigoDoble(v(100, 100));
+        EnemigoDoble lejos = new EnemigoDoble(v(300, 100));
+        EnemigoDoble derrotado = new EnemigoDoble(v(110, 100));
+        derrotado.derrotado = true;
+        Escenario escenario = new Escenario("a", "A", 400, 300, true, List.of(), List.of(cerca, lejos, derrotado));
+        assertEquals(List.of(cerca), escenario.buscarEnemigosEnRango(v(130, 100), 48));
+        assertTrue(escenario.buscarEnemigosEnRango(v(0, 300), 48).isEmpty());
+        assertNotNull(escenario.buscarEnemigosEnRango(null, 48));
     }
 }

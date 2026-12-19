@@ -155,10 +155,26 @@ class ElementosTest {
         }
 
         @Test
-        void conContenidoSigueCerradoMientrasNoHayaEntrega_pedidoP1() {
+        void entregaSuContenidoAlPersonajeConIdUnico_rfeic17_punto6() {
+            Casillero casillero = new Casillero("casillero_aula_n1", v(0, 0), 30, 40,
+                    List.of("herramienta_laboratorio", "tonico_vitalidad"));
+            casillero.interactuar(personaje);
+            assertEquals("Casillero abierto", casillero.getUltimoMensaje());
+            assertEquals(List.of("entrega_casillero_aula_n1=[herramienta_laboratorio, tonico_vitalidad]"),
+                    personaje.entregas);
+            casillero.interactuar(personaje);
+            assertEquals(1, personaje.entregas.size());
+        }
+
+        @Test
+        void siElInventarioRechazaSigueCerrado_RN13() {
             Casillero casillero = new Casillero("casillero", v(0, 0), 30, 40, List.of("esencia_mana"));
+            personaje.aceptaEntregas = false;
             casillero.interactuar(personaje);
             assertNotEquals("Casillero abierto", casillero.getUltimoMensaje());
+            personaje.aceptaEntregas = true;
+            casillero.interactuar(personaje);
+            assertEquals("Casillero abierto", casillero.getUltimoMensaje());
         }
     }
 

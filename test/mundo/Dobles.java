@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import com.badlogic.gdx.math.Vector2;
 import pixelacademy.combate.Enemigo;
+import pixelacademy.combate.HabilidadEnemigo;
 import pixelacademy.combate.Jefe;
+import pixelacademy.inventario.CatalogoObjetos;
 import pixelacademy.inventario.UtilizableEnEscenario;
 import pixelacademy.nucleo.BusEventos;
 import pixelacademy.nucleo.EventoJuego;
@@ -27,10 +29,28 @@ final class Dobles {
 
     static final class PersonajeDoble extends Personaje {
         final List<Vector2> reapariciones = new ArrayList<>();
+        final List<Vector2> ubicaciones = new ArrayList<>();
         final List<Float> danioPorcentual = new ArrayList<>();
+        final List<String> entregas = new ArrayList<>();
+        boolean aceptaEntregas = true;
 
         PersonajeDoble() {
-            super("Prueba", new Apariencia("negro", "cafe", "media", "casual"));
+            super("prueba", new Apariencia("negro", "cafe", "media", "casual"),
+                    new BusEventosDoble(), new CatalogoObjetos());
+        }
+
+        @Override
+        public boolean recibirEntrega(String idEntrega, List<String> idsObjetos) {
+            if (!aceptaEntregas) {
+                return false;
+            }
+            entregas.add(idEntrega + "=" + idsObjetos);
+            return true;
+        }
+
+        @Override
+        public void ubicarEn(Vector2 posicion) {
+            ubicaciones.add(new Vector2(posicion));
         }
 
         @Override
@@ -62,9 +82,29 @@ final class Dobles {
         }
     }
 
+    private static HabilidadEnemigo habilidad() {
+        return new HabilidadEnemigo("golpe", 1f, 40f, 1f);
+    }
+
     static final class EnemigoDoble extends Enemigo {
+        private final Vector2 lugar;
         boolean derrotado;
         int reinicios;
+
+        EnemigoDoble() {
+            this(v(0, 0));
+        }
+
+        EnemigoDoble(Vector2 lugar) {
+            super("estudiante_rival", "Doble", 40, 8, 2, 70f, lugar, List.of(), 0f, habilidad(),
+                    new BusEventosDoble());
+            this.lugar = new Vector2(lugar);
+        }
+
+        @Override
+        public boolean estaEnRango(Vector2 posicion, float alcance) {
+            return lugar.dst(posicion) <= alcance;
+        }
 
         @Override
         public boolean estaDerrotado() {
@@ -81,6 +121,18 @@ final class Dobles {
     static final class JefeDoble extends Jefe {
         boolean derrotado;
         int reinicios;
+        int reiniciosCompletos;
+
+        JefeDoble() {
+            super("profesor_programacion", "Doble", 180, 16, 6, 55f, v(0, 0), List.of(), habilidad(), null,
+                    false, new BusEventosDoble());
+        }
+
+        @Override
+        public void reiniciarCompleto() {
+            reiniciosCompletos++;
+            derrotado = false;
+        }
 
         @Override
         public boolean estaDerrotado() {

@@ -43,15 +43,16 @@ public class PuntoConexion {
     }
 
     /**
-     * Publica ZONA_INGRESADA con el id del escenario destino (rfef13).
-     * PENDIENTE (pedido P4 a Personajes vía M0): trasladar al personaje a
-     * posicionLlegada necesita una acción de Personaje que lo ubique sin restablecer
-     * sus atributos (reaparecer sí los restablece).
+     * rfef13: traslada al personaje a la posición de llegada sin restablecer sus
+     * atributos (Personaje.ubicarEn, pedido P4 aprobado, RN-05) y publica
+     * ZONA_INGRESADA con el id del escenario destino. Juego, al recibir el evento,
+     * llama a Nivel.establecerEscenarioActual.
      */
     public void cruzar(Personaje personaje) {
-        if (!puedeCruzar(personaje)) {
+        if (personaje == null || !puedeCruzar(personaje)) {
             return;
         }
+        personaje.ubicarEn(new Vector2(posicionLlegada));
         busEventos.publicar(new EventoJuego(TipoEvento.ZONA_INGRESADA, destino.getId()));
     }
 

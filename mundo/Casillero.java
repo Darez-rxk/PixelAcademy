@@ -45,14 +45,11 @@ public class Casillero extends ElementoEscenario implements Interactuable {
         return "entrega_" + getId();
     }
 
-    /**
-     * PENDIENTE (pedido P1 a Personajes vía M0): Personaje no ofrece aún una acción
-     * para recibir objetos en su Inventario. Cuando exista
-     * Personaje.recibirEntrega(idEntrega, idsObjetos), esta línea queda:
-     *   return personaje.recibirEntrega(idEntrega(), contenido);
-     * Mientras tanto solo se abren los casilleros vacíos.
-     */
+    /** Punto 6 (contrato v4): Personaje delega en su Inventario (pedido P1 aprobado). */
     private boolean entregarContenido(Personaje personaje) {
-        return contenido.isEmpty();
+        if (contenido.isEmpty()) {
+            return true;
+        }
+        return personaje != null && personaje.recibirEntrega(idEntrega(), contenido);
     }
 }

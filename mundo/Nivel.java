@@ -5,6 +5,7 @@ import java.util.List;
 import com.badlogic.gdx.math.Vector2;
 import pixelacademy.combate.Jefe;
 import pixelacademy.misiones.Recompensa;
+import pixelacademy.misiones.TipoRecompensa;
 import pixelacademy.nucleo.ReceptorRecompensa;
 import pixelacademy.personajes.Personaje;
 
@@ -23,6 +24,7 @@ public class Nivel implements ReceptorRecompensa {
     private final Vector2 puntoInicio;
     private final List<Escenario> escenarios = new ArrayList<>();   // composición 1..*
     private final Jefe jefeFinal;   // asociación 1 a 1
+    private Escenario escenarioActual;
     private String ultimoMensaje = "";
 
     /**
@@ -40,6 +42,7 @@ public class Nivel implements ReceptorRecompensa {
         this.puntoInicio = puntoInicio == null ? null : new Vector2(puntoInicio);
         this.escenarios.addAll(escenarios);
         this.jefeFinal = jefeFinal;
+        this.escenarioActual = this.escenarios.get(0);
     }
 
     /** RN-42: un nivel completado no vuelve a quedar solo desbloqueado. */
@@ -74,13 +77,15 @@ public class Nivel implements ReceptorRecompensa {
     /**
      * rfmn11: devuelve barricadas, casilleros, puertas, objetos desplazables y todos
      * los enemigos (incluido el jefe) a su estado inicial (RN-33). El estado del nivel
-     * en la lista (desbloqueado o completado) no cambia.
+     * en la lista (desbloqueado o completado) no cambia. El escenario en curso vuelve
+     * a ser el inicial (contrato v4).
      */
     public void reiniciar() {
         escenarios.forEach(Escenario::restablecerTodo);
-        if (jefeFinal != null && escenarios.stream().noneMatch(e -> e.contieneEnemigo(jefeFinal))) {
-            jefeFinal.reiniciar();
+        if (jefeFinal != null) {
+            jefeFinal.reiniciarCompleto();
         }
+        escenarioActual = escenarios.get(0);
     }
 
     /**
@@ -93,20 +98,34 @@ public class Nivel implements ReceptorRecompensa {
             return;
         }
         ultimoMensaje = "";
+        escenarioActual = escenarios.get(0);
         personaje.reaparecer(new Vector2(puntoInicio));
         escenarios.forEach(Escenario::reiniciarEnemigos);
     }
 
     /**
-     * Punto 9, DESBLOQUEO_ZONA (rfef15). PENDIENTE (pedido P3 a Misiones vía M0):
-     * Recompensa no ofrece cómo saber su tipo ni a qué lugar se refiere. Con
-     * Recompensa.coincideCon(tipo, idReferencia) queda:
-     *   for (Escenario e : escenarios)
-     *       if (recompensa.coincideCon(TipoRecompensa.DESBLOQUEO_ZONA, e.getId())) { e.desbloquear(); return true; }
-     *   return false;
+     * Punto 9, DESBLOQUEO_ZONA (rfef15): desbloquea el escenario cuyo id trae la
+     * recompensa. Devuelve false si no es de ese tipo o el lugar no es de este nivel.
      */
     @Override
     public boolean recibirRecompensa(Recompensa recompensa) {
+        if (recompensa == null || recompensa.getTipo() != TipoRecompensa.DESBLOQUEO_ZONA) {
+            return false;
+        }
+        return desbloquearEscenario(recompensa.getIdReferencia());
+    }
+
+    /**
+     * Juego la llama al recibir ZONA_INGRESADA (contrato v4). Devuelve false si el
+     * escenario no pertenece a este nivel.
+     */
+    public boolean establecerEscenarioActual(String idEscenario) {
+        for (Escenario escenario : escenarios) {
+            if (escenario.tieneId(idEscenario)) {
+                escenarioActual = escenario;
+                return true;
+            }
+        }
         return false;
     }
 
@@ -134,6 +153,10 @@ public class Nivel implements ReceptorRecompensa {
 
     public EstadoNivel getEstado() {
         return estado;
+    }
+
+    public Escenario getEscenarioActual() {
+        return escenarioActual;
     }
 
     public Escenario getEscenarioInicial() {

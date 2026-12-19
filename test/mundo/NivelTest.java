@@ -9,6 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pixelacademy.combate.Enemigo;
 import pixelacademy.combate.Jefe;
+import pixelacademy.misiones.Recompensa;
+import pixelacademy.misiones.TipoRecompensa;
 import pixelacademy.mundo.Dobles.BusEventosDoble;
 import pixelacademy.mundo.Dobles.EnemigoDoble;
 import pixelacademy.mundo.Dobles.JefeDoble;
@@ -86,7 +88,7 @@ class NivelTest {
         Nivel nivel = nivel(EstadoNivel.DESBLOQUEADO, v(64, 240));
         jefe.derrotado = true;
         nivel.reiniciar();
-        assertEquals(1, jefe.reinicios);
+        assertEquals(1, jefe.reiniciosCompletos);
         assertFalse(nivel.evaluarVictoria());
     }
 
@@ -100,10 +102,37 @@ class NivelTest {
     }
 
     @Test
+    void recompensaDesbloqueoZonaDesbloqueaElLugar_punto9_rfef15() {
+        Escenario oficina = new Escenario("nivel3_oficina_direccion", "Oficina", 10, 10, false, List.of(), List.of());
+        Nivel nivel = new Nivel(3, "Admin", EstadoNivel.DESBLOQUEADO, v(1, 1), List.of(lab, oficina), jefe);
+        assertFalse(nivel.recibirRecompensa(new Recompensa("r1", TipoRecompensa.OBJETO, "nivel3_oficina_direccion", 1)));
+        assertFalse(nivel.recibirRecompensa(new Recompensa("r2", TipoRecompensa.DESBLOQUEO_ZONA, "otro_lugar", 1)));
+        assertFalse(oficina.estaDesbloqueado());
+        assertTrue(nivel.recibirRecompensa(new Recompensa("r3", TipoRecompensa.DESBLOQUEO_ZONA, "nivel3_oficina_direccion", 1)));
+        assertTrue(oficina.estaDesbloqueado());
+        assertFalse(nivel.recibirRecompensa(null));
+    }
+
+    @Test
+    void escenarioActualCambiaConZonaIngresadaYVuelveAlInicial() {
+        Escenario aula = new Escenario("aula", "Aula", 10, 10, true, List.of(), List.of());
+        Nivel nivel = new Nivel(1, "Sistemas", EstadoNivel.DESBLOQUEADO, v(1, 1), List.of(lab, aula), jefe);
+        assertSame(lab, nivel.getEscenarioActual());
+        assertTrue(nivel.establecerEscenarioActual("aula"));
+        assertSame(aula, nivel.getEscenarioActual());
+        assertFalse(nivel.establecerEscenarioActual("no_existe"));
+        assertSame(aula, nivel.getEscenarioActual());
+        nivel.reubicar(personaje);
+        assertSame(lab, nivel.getEscenarioActual());
+        nivel.establecerEscenarioActual("aula");
+        nivel.reiniciar();
+        assertSame(lab, nivel.getEscenarioActual());
+    }
+
+    @Test
     void fabricaCreaLosTresNivelesDelAnexoB1() {
-        Map<String, List<Enemigo>> enemigos = Map.of("nivel1_laboratorio_computacion", List.of(jefe));
         Map<Integer, Jefe> jefes = Map.of(1, jefe);
-        List<Nivel> niveles = FabricaNiveles.crearNiveles(new BusEventosDoble(), enemigos, jefes);
+        List<Nivel> niveles = FabricaNiveles.crearNiveles(new BusEventosDoble(), Map.of(), jefes);
 
         assertEquals(3, niveles.size());
         assertEquals(EstadoNivel.DESBLOQUEADO, niveles.get(0).getEstado());
@@ -113,6 +142,21 @@ class NivelTest {
         assertEquals("nivel3_pasillo", niveles.get(2).getEscenarioInicial().getId());
         jefe.derrotado = true;
         assertTrue(niveles.get(0).evaluarVictoria());
+    }
+
+    @Test
+    void fabricaUbicaEnemigosYJefeSegunElAnexoD1_punto3() {
+        Map<Integer, Jefe> jefes = Map.of(1, jefe);
+        Nivel nivel1 = FabricaNiveles.crearNiveles(new BusEventosDoble(), Map.of(), jefes).get(0);
+        Escenario patio = nivel1.getEscenarioInicial();
+        assertEquals(2, patio.getEnemigos().size());
+        assertTrue(nivel1.establecerEscenarioActual("nivel1_laboratorio_computacion"));
+        assertEquals(List.of(jefe), nivel1.getEscenarioActual().getEnemigos());
+        for (Escenario e : List.of(patio)) {
+            for (Enemigo enemigo : e.getEnemigos()) {
+                assertFalse(enemigo.estaDerrotado());
+            }
+        }
     }
 
     @Test

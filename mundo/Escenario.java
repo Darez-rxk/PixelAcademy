@@ -81,14 +81,20 @@ public class Escenario {
     }
 
     /**
-     * Punto 4. PENDIENTE (pedido P2 a Combate vía M0): Combatiente no ofrece una forma
-     * de saber si está dentro de un alcance desde una posición. Con
-     * Combatiente.estaEnRango(posicion, alcance) el filtro queda:
-     *   enemigos.stream().filter(e -> !e.estaDerrotado() && e.estaEnRango(posicion, alcance)).toList();
-     * Mientras tanto devuelve una lista vacía (nunca null).
+     * Punto 4: enemigos no derrotados a una distancia menor o igual al alcance.
+     * Usa Combatiente.estaEnRango (pedido P2 aprobado en el contrato v4). Nunca devuelve null.
      */
     public List<Enemigo> buscarEnemigosEnRango(Vector2 posicion, float alcance) {
-        return List.of();
+        if (posicion == null) {
+            return List.of();
+        }
+        List<Enemigo> enRango = new ArrayList<>();
+        for (Enemigo enemigo : enemigos) {
+            if (!enemigo.estaDerrotado() && enemigo.estaEnRango(posicion, alcance)) {
+                enRango.add(enemigo);
+            }
+        }
+        return enRango;
     }
 
     /**
@@ -181,10 +187,6 @@ public class Escenario {
             }
         }
         return true;
-    }
-
-    boolean contieneEnemigo(Enemigo enemigo) {
-        return enemigos.contains(enemigo);
     }
 
     /** rfmn11: reinicio manual completo, incluidos jefes y elementos (RN-33). */
