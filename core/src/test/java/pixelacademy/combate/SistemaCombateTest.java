@@ -39,7 +39,17 @@ class SistemaCombateTest {
         sistema.procesarAtaquePersonaje(personaje, escenario);
         assertEquals(32, cerca.getSaludActual(), "máx(1, 10 - 2) = 8");
         assertEquals(40, lejos.getSaludActual());
-        assertEquals(SistemaCombate.ALCANCE_BASE, escenario.ultimoAlcancePedido);
+    }
+
+    @Test
+    void conArmaElAlcanceLoDecidePersonaje_AnexoC3() {
+        personaje.alcance = 60f; // manual_algoritmos
+        Enemigo a60 = enemigoEn(60);
+        Enemigo a61 = enemigoEn(61);
+        sistema.procesarAtaquePersonaje(personaje, escenario);
+        assertEquals(32, a60.getSaludActual());
+        assertEquals(40, a61.getSaludActual());
+        assertEquals(SistemaCombate.ALCANCE_MAXIMO_ARMA, escenario.ultimoAlcancePedido);
     }
 
     @Test

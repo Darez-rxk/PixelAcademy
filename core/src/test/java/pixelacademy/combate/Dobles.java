@@ -48,6 +48,9 @@ final class Dobles {
         PersonajeDoble() { super("tester", null, new BusDoble(), new pixelacademy.inventario.CatalogoObjetos()); }
         @Override public boolean puedeActuar() { return puedeActuar; }
         @Override protected int calcularAtaque() { return ataque; }
+        /** Alcance del arma simulada; 48 px es el ataque sin arma (Anexo G.2). */
+        float alcance = 48f;
+        @Override public boolean estaEnAlcanceDeAtaque(float distancia) { return distancia <= alcance; }
         @Override public void recibirDanio(int danio) { daniosRecibidos.add(danio); }
         void moverA(Vector2 destino) { desplazar(new Vector2(destino).sub(getPosicion()), getPosicion().dst(destino)); }
     }
