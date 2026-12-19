@@ -1,13 +1,8 @@
 package pixelacademy.mundo;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.misiones.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
+import pixelacademy.personajes.Personaje;
 
+/** Clase compartida congelada: elemento con el que el jugador interactúa (Puerta, Casillero, NPC). */
 public interface Interactuable {
     void interactuar(Personaje personaje);
 }

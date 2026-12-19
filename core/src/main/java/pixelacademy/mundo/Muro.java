@@ -1,13 +1,11 @@
 package pixelacademy.mundo;
 
-import java.util.*;
 import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.misiones.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
 
+/** Muro del Anexo B.3 (paredes, mesas, estantes y mobiliario): siempre sólido (rfmn2v1.1). */
 public class Muro extends ElementoEscenario {
 
+    public Muro(String id, Vector2 posicion, float ancho, float alto) {
+        super(id, posicion, ancho, alto, true);
+    }
 }

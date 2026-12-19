@@ -30,6 +30,7 @@ final class DoblesModulos {
         int vecesCompletado;
 
         NivelDoble(boolean desbloqueado) {
+            super(1, "doble", pixelacademy.mundo.EstadoNivel.DESBLOQUEADO, new com.badlogic.gdx.math.Vector2(), java.util.List.of(new pixelacademy.mundo.Escenario("doble", "Doble", 100, 100, true, null, null)), null);
             this.desbloqueado = desbloqueado;
         }
 
@@ -48,10 +49,13 @@ final class DoblesModulos {
         float tiempoRecargas;
 
         PersonajeDoble(String nombre, Apariencia apariencia) {
-            super(nombre, apariencia);
+            super(nombre, apariencia, new BusEventos(), new pixelacademy.inventario.CatalogoObjetos());
         }
 
-        @Override public void mover(Direccion direccion, float delta) { movimientos.add(direccion); }
+        @Override public com.badlogic.gdx.math.Vector2 calcularSiguientePosicion(Direccion direccion, float delta) {
+            movimientos.add(direccion);
+            return new com.badlogic.gdx.math.Vector2(10, 10);
+        }
         @Override public void saltar() { saltos++; }
         @Override public boolean usarHabilidad(int ranura) { habilidades.add(ranura); return true; }
         @Override public void actualizarRecarga(float delta) { tiempoRecargas += delta; }

@@ -10,12 +10,20 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.regex.Pattern;
 
+import com.badlogic.gdx.math.Vector2;
+
 import pixelacademy.combate.SistemaCombate;
+import pixelacademy.inventario.CatalogoObjetos;
 import pixelacademy.misiones.GestorGuardado;
 import pixelacademy.misiones.GestorMisiones;
 import pixelacademy.misiones.Progreso;
 import pixelacademy.misiones.TipoRecompensa;
+import pixelacademy.mundo.ElementoEscenario;
+import pixelacademy.mundo.Escenario;
+import pixelacademy.mundo.Interactuable;
 import pixelacademy.mundo.Nivel;
+import pixelacademy.mundo.PuntoConexion;
+import pixelacademy.mundo.ReceptorDeObjeto;
 import pixelacademy.personajes.Apariencia;
 import pixelacademy.personajes.Direccion;
 import pixelacademy.personajes.Personaje;
@@ -65,9 +73,12 @@ public class Juego implements ObservadorEventos {
     private String mensaje = "";
     private final Set<Direccion> movimientosPendientes = EnumSet.noneOf(Direccion.class);
 
+    /** @param catalogo catálogo de objetos ya cargado; cada Personaje lo pasa a su Inventario. */
     public Juego(BusEventos busEventos, List<Nivel> niveles, SistemaCombate sistemaCombate,
-                 GestorMisiones gestorMisiones, Progreso progreso, GestorGuardado gestorGuardado) {
-        this(busEventos, niveles, sistemaCombate, gestorMisiones, progreso, gestorGuardado, Personaje::new);
+                 GestorMisiones gestorMisiones, Progreso progreso, GestorGuardado gestorGuardado,
+                 CatalogoObjetos catalogo) {
+        this(busEventos, niveles, sistemaCombate, gestorMisiones, progreso, gestorGuardado,
+                (nombre, apariencia) -> new Personaje(nombre, apariencia, busEventos, catalogo));
     }
 
     /** Solo para pruebas: permite que crearPersonaje devuelva un doble de Personaje. */
@@ -123,6 +134,7 @@ public class Juego implements ObservadorEventos {
             return null;
         }
         personajeActivo = elegido;
+        personajeActivo.registrarReceptores(gestorMisiones);   // EXPERIENCIA, PODER y OBJETO (punto 9)
         mensaje = "";
         return elegido;
     }
@@ -141,6 +153,7 @@ public class Juego implements ObservadorEventos {
         }
         nivelActual = niveles.get(numero - 1);
         gestorMisiones.registrarReceptor(TipoRecompensa.DESBLOQUEO_ZONA, nivelActual);
+        personajeActivo.registrarEstadoDeIngreso();            // RN-40
         nivelActual.reubicar(personajeActivo);
         enPausa = false;
         movimientosPendientes.clear();
@@ -155,6 +168,7 @@ public class Juego implements ObservadorEventos {
             return;
         }
         nivelActual.reiniciar();
+        personajeActivo.restablecerEstadoDeIngreso();          // RN-40
         nivelActual.reubicar(personajeActivo);
         movimientosPendientes.clear();
         mensaje = "";
@@ -185,15 +199,51 @@ public class Juego implements ObservadorEventos {
         }
         if (accion.esMovimiento()) {
             movimientosPendientes.add(accion.direccion());
-        } else if (accion == AccionJugador.SALTAR) {
-            personajeActivo.saltar();
         } else if (accion.ranuraHabilidad() > 0) {
             personajeActivo.usarHabilidad(accion.ranuraHabilidad());
+        } else {
+            switch (accion) {
+                case SALTAR -> personajeActivo.saltar();
+                case ATACAR -> sistemaCombate.procesarAtaquePersonaje(personajeActivo, escenarioActual());
+                case INTERACTUAR -> interactuar();
+                case USAR_OBJETO -> personajeActivo.usarObjetoSeleccionado(receptorCercano());
+                case DESCARTAR_OBJETO -> personajeActivo.descartarObjetoSeleccionado();
+                default -> { }   // PLEGAR_MISIONES, ABRIR_AYUDA y ABRIR_HISTORIAL los atiende la pantalla
+            }
         }
-        // INTERACTUAR, ATACAR, USAR_OBJETO y DESCARTAR_OBJETO necesitan el
-        // escenario en curso y el inventario del personaje: pendientes de los
-        // pedidos a Mundo, Personajes e Inventario (ver REPORTE de M0).
-        // PLEGAR_MISIONES, ABRIR_AYUDA y ABRIR_HISTORIAL los atiende la pantalla.
+    }
+
+    /** Rueda del mouse o clic sobre un espacio (ERS 3.1.4). */
+    public void seleccionarObjeto(int indice) {
+        if (personajeActivo != null && !enPausa) {
+            personajeActivo.seleccionarObjeto(indice);
+        }
+    }
+
+    /** rfef13: primero los puntos de conexión; si no hay, el elemento interactivo más cercano. */
+    private void interactuar() {
+        Escenario escenario = escenarioActual();
+        Vector2 posicion = personajeActivo.getPosicion();
+        PuntoConexion punto = escenario.buscarPuntoConexionCercano(posicion);
+        if (punto != null && punto.puedeCruzar(personajeActivo)) {
+            punto.cruzar(personajeActivo);
+            nivelActual.establecerEscenarioActual(punto.getDestino().getId());
+            return;
+        }
+        ElementoEscenario elemento = escenario.buscarElementoCercano(posicion);
+        if (elemento instanceof Interactuable interactuable) {
+            personajeActivo.interactuar(interactuable);
+        }
+    }
+
+    /** Puerta o barricada cercana para herramientas y llaves; null = usar sobre el personaje. */
+    private ReceptorDeObjeto receptorCercano() {
+        ElementoEscenario elemento = escenarioActual().buscarElementoCercano(personajeActivo.getPosicion());
+        return elemento instanceof ReceptorDeObjeto receptor ? receptor : null;
+    }
+
+    private Escenario escenarioActual() {
+        return nivelActual.getEscenarioActual();
     }
 
     /** Llamado por la pantalla una vez por fotograma. En pausa no avanza nada. */
@@ -201,13 +251,23 @@ public class Juego implements ObservadorEventos {
         if (enPausa || personajeActivo == null || nivelActual == null) {
             return;
         }
+        Escenario escenario = escenarioActual();
         for (Direccion direccion : movimientosPendientes) {
-            personajeActivo.mover(direccion, delta);
+            moverValidado(direccion, delta, escenario);
         }
         movimientosPendientes.clear();
-        personajeActivo.actualizarRecarga(delta);
-        // SistemaCombate.actualizar(delta, personaje, escenario) necesita el
-        // escenario en curso del nivel: pendiente del pedido a Mundo.
+        // SistemaCombate avanza las recargas del personaje (actualizarRecarga) y la IA de enemigos.
+        sistemaCombate.actualizar(delta, personajeActivo, escenario);
+    }
+
+    /** rfmn1 y rfmn2 (contrato v4): Personaje propone, Escenario valida, Personaje se ubica. */
+    private void moverValidado(Direccion direccion, float delta, Escenario escenario) {
+        Vector2 actual = personajeActivo.getPosicion();
+        Vector2 siguiente = personajeActivo.calcularSiguientePosicion(direccion, delta);
+        if (escenario.estaDentroDeLimites(siguiente) && !escenario.hayObstaculoSolido(siguiente)) {
+            escenario.aplicarColisiones(personajeActivo, actual, siguiente);
+            personajeActivo.ubicarEn(siguiente);
+        }
     }
 
     // ---------------------------------------------------------------- eventos
@@ -244,12 +304,22 @@ public class Juego implements ObservadorEventos {
         if (siguiente < niveles.size()) {
             niveles.get(siguiente).desbloquear();
         }
+        gestorMisiones.calcularProgreso(progreso, niveles);   // rfmp10
         mensaje = MSG_VICTORIA;
     }
 
     /** Texto que la pantalla debe mostrar ("" si no hay). */
     public String consultarMensaje() {
         return mensaje;
+    }
+
+    /** Para la pantalla (regla 5): personaje y nivel que se dibujan. */
+    public Personaje getPersonajeActivo() {
+        return personajeActivo;
+    }
+
+    public Nivel getNivelActual() {
+        return nivelActual;
     }
 
     public boolean estaEnPausa() {

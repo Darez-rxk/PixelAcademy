@@ -13,7 +13,7 @@ class PersonajeFalso extends Personaje {
     int ultimaCantidad;
 
     PersonajeFalso() {
-        super("prueba", new Apariencia("negro", "cafe", "clara", "uniforme"));
+        super("prueba", new Apariencia("negro", "cafe", "clara", "uniforme"), new pixelacademy.nucleo.BusEventos(), new CatalogoObjetos());
     }
 
     @Override

@@ -1,13 +1,6 @@
 package pixelacademy.personajes;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.inventario.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-
+/** Atributos vitales del personaje que pueden recuperarse o evolucionar (Anexo A.2). */
 public enum AtributoVital {
     SALUD, MANA
 }
