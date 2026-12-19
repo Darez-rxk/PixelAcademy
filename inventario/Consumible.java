@@ -1,17 +1,46 @@
 package pixelacademy.inventario;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
+import pixelacademy.personajes.AtributoVital;
+import pixelacademy.personajes.Personaje;
 
+/**
+ * Consumible de recuperación (Anexo C.2). Pide a Personajes que aplique el
+ * efecto; Inventario solo descuenta si Personajes confirma (punto 2, RN-15).
+ */
 public class Consumible extends Objeto implements AplicableAPersonaje {
-    private AtributoVital atributo;
-    private int cantidad;
+    private static final int MAXIMO_POR_ESPACIO = 10;   // Anexo C.1, RN-34
 
-    @Override public boolean aplicarA(Personaje personaje) { return false; /* TODO */ }
-    @Override public boolean puedeApilarseCon(Objeto otro, int cantidadActual) { return false; /* TODO */ }
+    private final AtributoVital atributo;
+    private final int cantidad;   // puntos del efecto, no unidades apiladas
+
+    Consumible(String id, String nombre, String descripcion,
+               AtributoVital atributo, int cantidad) {
+        super(id, nombre, descripcion, false);
+        this.atributo = atributo;
+        this.cantidad = cantidad;
+    }
+
+    @Override
+    public boolean aplicarA(Personaje personaje) {
+        return personaje.recuperar(atributo, cantidad);
+    }
+
+    /** Mismo identificador y menos de 10 unidades en el espacio (RN-34). */
+    @Override
+    public boolean puedeApilarseCon(Objeto otro, int cantidadActual) {
+        return tieneMismoIdQue(otro) && cantidadActual < MAXIMO_POR_ESPACIO;
+    }
+
+    @Override
+    String nombreTipo() {
+        return "Consumible";
+    }
+
+    AtributoVital atributo() {
+        return atributo;
+    }
+
+    int cantidadEfecto() {
+        return cantidad;
+    }
 }

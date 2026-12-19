@@ -1,17 +1,33 @@
 package pixelacademy.inventario;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
-
+/**
+ * Llave de puerta o de nivel (rfuo11, Anexo C.4). El catálogo decide si se
+ * consume al abrir (RN-37). Las llaves de nivel no se consumen y son esenciales,
+ * así que no se pueden descartar (RN-38, RN-42).
+ */
 public class Llave extends Objeto implements UtilizableEnEscenario {
-    private String idPuerta;
-    private boolean seConsume;
+    private final String idPuerta;
+    private final boolean seConsume;
 
-    @Override public boolean esCompatibleCon(String idElemento) { return false; /* TODO */ }
-    @Override public boolean seConsumeAlUsar() { return false; /* TODO */ }
+    Llave(String id, String nombre, String descripcion,
+          String idPuerta, boolean seConsume, boolean esencial) {
+        super(id, nombre, descripcion, esencial);
+        this.idPuerta = idPuerta;
+        this.seConsume = seConsume;
+    }
+
+    @Override
+    public boolean esCompatibleCon(String idElemento) {
+        return idPuerta.equals(idElemento);
+    }
+
+    @Override
+    public boolean seConsumeAlUsar() {
+        return seConsume;
+    }
+
+    @Override
+    String nombreTipo() {
+        return seConsume ? "Llave" : "Llave de nivel";
+    }
 }

@@ -1,19 +1,44 @@
 package pixelacademy.inventario;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
-
+/**
+ * Arma equipable (Anexo C.3). Inventario entrega los datos como acciones
+ * (calcularAtaque, estaEnAlcance, calcularRecarga); Combate calcula el daño (RN-22).
+ */
 public class Arma extends Objeto implements Equipable {
-    private int bonoAtaque;
-    private float alcance;
-    private float tiempoRecarga;
+    private final int bonoAtaque;
+    private final float alcance;        // px
+    private final float tiempoRecarga;  // s
 
-    @Override public int calcularAtaque(int ataqueBase) { return 0; /* TODO */ }
-    @Override public boolean estaEnAlcance(float distancia) { return false; /* TODO */ }
-    @Override public float calcularRecarga(float recargaBase) { return 0f; /* TODO */ }
+    Arma(String id, String nombre, String descripcion,
+         int bonoAtaque, float alcance, float tiempoRecarga) {
+        super(id, nombre, descripcion, false);
+        this.bonoAtaque = bonoAtaque;
+        this.alcance = alcance;
+        this.tiempoRecarga = tiempoRecarga;
+    }
+
+    /** "Incrementa el ataque en N puntos" (Anexo C.2): ataque base + bono. */
+    @Override
+    public int calcularAtaque(int ataqueBase) {
+        return ataqueBase + bonoAtaque;
+    }
+
+    @Override
+    public boolean estaEnAlcance(float distancia) {
+        return distancia >= 0f && distancia <= alcance;
+    }
+
+    /**
+     * El arma define su propio tiempo de recarga (Anexo C.3), que reemplaza al
+     * base de 0,40 s del ataque sin arma.
+     */
+    @Override
+    public float calcularRecarga(float recargaBase) {
+        return tiempoRecarga;
+    }
+
+    @Override
+    String nombreTipo() {
+        return "Arma";
+    }
 }

@@ -1,14 +1,27 @@
 package pixelacademy.inventario;
 
-import java.util.*;
-import com.badlogic.gdx.math.Vector2;
-import pixelacademy.combate.*;
-import pixelacademy.misiones.*;
-import pixelacademy.mundo.*;
-import pixelacademy.nucleo.*;
-import pixelacademy.personajes.*;
+import pixelacademy.personajes.AtributoVital;
+import pixelacademy.personajes.Personaje;
 
+/**
+ * Consumible de evolución: incrementa el máximo del atributo (rfuo9). Personajes
+ * valida el tope (200 salud, 50 maná) y rechaza si ya se alcanzó (RN-06).
+ * Hereda el apilamiento de Consumible (Anexo C.1).
+ */
 public class ConsumibleEvolucion extends Consumible {
 
-    @Override public boolean aplicarA(Personaje personaje) { return false; /* TODO */ }
+    ConsumibleEvolucion(String id, String nombre, String descripcion,
+                        AtributoVital atributo, int cantidad) {
+        super(id, nombre, descripcion, atributo, cantidad);
+    }
+
+    @Override
+    public boolean aplicarA(Personaje personaje) {
+        return personaje.aplicarEvolucion(atributo(), cantidadEfecto());
+    }
+
+    @Override
+    String nombreTipo() {
+        return "Consumible de evolución";
+    }
 }
