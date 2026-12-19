@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import pixelacademy.nucleo.EventoJuego;
 import pixelacademy.nucleo.TipoEvento;
 
 /** Flujo completo con el catálogo de ejemplo del MVP y dobles para los cinco receptores. */
@@ -34,7 +35,7 @@ class GestorMisionesTest {
 
     private void derrotar(String id, int veces) {
         for (int i = 0; i < veces; i++) {
-            gestor.alRecibirEvento(new EventoFalso(TipoEvento.ENEMIGO_DERROTADO, id));
+            gestor.alRecibirEvento(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, id));
         }
     }
 
@@ -127,14 +128,14 @@ class GestorMisionesTest {
         derrotar("estudiante_rival", 3);
         assertTrue(gestor.activarMision("MIS-002"));
         derrotar("ayudante_catedra", 2);
-        gestor.alRecibirEvento(new EventoFalso(TipoEvento.OBJETO_OBTENIDO, "bebida_energetica"));
+        gestor.alRecibirEvento(new EventoJuego(TipoEvento.OBJETO_OBTENIDO, "bebida_energetica"));
         assertEquals(EstadoMision.RECLAMADA, gestor.buscar("MIS-002").estado());
         assertEquals("doble_salto", receptores.get(TipoRecompensa.PODER).recibidas.get(0).getIdReferencia());
         assertEquals("profesor_programacion",
                 receptores.get(TipoRecompensa.HABILITAR_JEFE).recibidas.get(0).getIdReferencia());
 
         assertTrue(gestor.activarMision("MIS-003"));
-        gestor.alRecibirEvento(new EventoFalso(TipoEvento.JEFE_DERROTADO, "profesor_programacion"));
+        gestor.alRecibirEvento(new EventoJuego(TipoEvento.JEFE_DERROTADO, "profesor_programacion"));
         assertEquals(EstadoMision.RECLAMADA, gestor.buscar("MIS-003").estado());
         assertTrue(gestor.buscarLogro("LOG-002").estaDesbloqueado());
     }
@@ -145,7 +146,7 @@ class GestorMisionesTest {
         List<String> avisos = gestor.tomarNotificaciones();
         assertEquals(1, avisos.stream().filter(a -> a.equals("¡Logro desbloqueado: Cazador de rivales!")).count());
         assertEquals(1, receptores.get(TipoRecompensa.OBJETO).recibidas.size());
-        assertEquals("LOG-001#1", receptores.get(TipoRecompensa.OBJETO).recibidas.get(0).getId());
+        assertEquals("log_001_1", receptores.get(TipoRecompensa.OBJETO).recibidas.get(0).getId());
     }
 
     @Test
@@ -165,6 +166,16 @@ class GestorMisionesTest {
         derrotar("estudiante_rival", 3);
         assertEquals(1, nuevo.recibidas.size());
         assertTrue(receptores.get(TipoRecompensa.EXPERIENCIA).recibidas.isEmpty());
+    }
+
+    @Test
+    void idsDeRecompensaCumplenElFormatoDeEntidad() {
+        gestor.activarMision("MIS-001");
+        derrotar("estudiante_rival", 3);
+        for (Recompensa r : receptores.get(TipoRecompensa.OBJETO).recibidas) {
+            assertTrue(ValidadorIdentificadores.esEntidadValida(r.getId()), r.getId());
+        }
+        assertEquals("mis_001_2", receptores.get(TipoRecompensa.OBJETO).recibidas.get(0).getId());
     }
 
     @Test

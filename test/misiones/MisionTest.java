@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import pixelacademy.nucleo.EventoJuego;
 import pixelacademy.nucleo.TipoEvento;
 
 class MisionTest {
@@ -55,7 +56,7 @@ class MisionTest {
         m.activar();
         m.registrarEvento(Fabrica.rivalDerrotado());
         assertFalse(m.estaCompleta());
-        m.registrarEvento(new EventoFalso(TipoEvento.OBJETO_OBTENIDO, "bebida_energetica"));
+        m.registrarEvento(new EventoJuego(TipoEvento.OBJETO_OBTENIDO, "bebida_energetica"));
         assertTrue(m.estaCompleta());
     }
 
@@ -74,8 +75,8 @@ class MisionTest {
     @Test
     void recompensasDeObjetoVanPrimero() {
         Mision m = Fabrica.mision("MIS-001", 1);
-        m.agregarRecompensa(new Recompensa("MIS-001#1", TipoRecompensa.EXPERIENCIA, "experiencia", 10));
-        m.agregarRecompensa(new Recompensa("MIS-001#2", TipoRecompensa.OBJETO, "tonico_vitalidad", 1));
+        m.agregarRecompensa(new Recompensa("mis_001_1", TipoRecompensa.EXPERIENCIA, "experiencia", 10));
+        m.agregarRecompensa(new Recompensa("mis_001_2", TipoRecompensa.OBJETO, "tonico_vitalidad", 1));
         assertEquals(TipoRecompensa.OBJETO, m.recompensasPendientes().get(0).getTipo());
     }
 }

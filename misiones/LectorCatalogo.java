@@ -104,7 +104,7 @@ final class LectorCatalogo {
             }
             int indice = 1;
             for (JsonElement recompensa : arreglo(json, "recompensas", true)) {
-                mision.agregarRecompensa(leerRecompensa(objeto(recompensa), id + "#" + indice++));
+                mision.agregarRecompensa(leerRecompensa(objeto(recompensa), idRecompensa(id, indice++)));
             }
             List<String> ids = new ArrayList<>();
             for (JsonElement prerrequisito : arreglo(json, "prerrequisitos", true)) {
@@ -169,10 +169,15 @@ final class LectorCatalogo {
                     ? entidad(json, "idReferencia") : null;
             int meta = entero(json, "meta", 1, META_MAXIMA);
             Recompensa recompensa = json.has("recompensa") && !json.get("recompensa").isJsonNull()
-                    ? leerRecompensa(objeto(json.get("recompensa")), id + "#1") : null;
+                    ? leerRecompensa(objeto(json.get("recompensa")), idRecompensa(id, 1)) : null;
             logros.add(new Logro(id, nombre, tipo, idReferencia, meta, recompensa));
         }
         return logros;
+    }
+
+    /** Id de recompensa con formato E.1.2 (contrato v4): MIS-001 y 2 → mis_001_2; sirve de idEntrega. */
+    static String idRecompensa(String idPropietario, int indice) {
+        return idPropietario.toLowerCase(java.util.Locale.ROOT).replace('-', '_') + "_" + indice;
     }
 
     // --- Lectura segura de campos ---

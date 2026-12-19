@@ -10,7 +10,7 @@ class RecompensaTest {
 
     @Test
     void seEntregaUnaSolaVez() {
-        Recompensa r = new Recompensa("MIS-001#1", TipoRecompensa.EXPERIENCIA, "experiencia", 50);
+        Recompensa r = new Recompensa("mis_001_1", TipoRecompensa.EXPERIENCIA, "experiencia", 50);
         ReceptorFalso receptor = new ReceptorFalso();
         assertTrue(r.entregarA(receptor));
         assertFalse(r.entregarA(receptor), "RN-14: no se reenvía");
@@ -19,7 +19,7 @@ class RecompensaTest {
 
     @Test
     void siElReceptorRechazaQuedaPendiente() {
-        Recompensa r = new Recompensa("MIS-001#2", TipoRecompensa.OBJETO, "tonico_vitalidad", 1);
+        Recompensa r = new Recompensa("mis_001_2", TipoRecompensa.OBJETO, "tonico_vitalidad", 1);
         ReceptorFalso receptor = new ReceptorFalso();
         receptor.acepta = false;
         assertFalse(r.entregarA(receptor));
@@ -30,7 +30,7 @@ class RecompensaTest {
 
     @Test
     void sinReceptorNoSeEntrega() {
-        Recompensa r = new Recompensa("MIS-001#1", TipoRecompensa.PODER, "doble_salto", 1);
+        Recompensa r = new Recompensa("mis_001_1", TipoRecompensa.PODER, "doble_salto", 1);
         assertFalse(r.entregarA(null));
     }
 }

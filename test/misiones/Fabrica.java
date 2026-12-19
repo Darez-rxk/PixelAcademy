@@ -1,5 +1,6 @@
 package pixelacademy.misiones;
 
+import pixelacademy.nucleo.EventoJuego;
 import pixelacademy.nucleo.TipoEvento;
 
 /** Atajos para armar misiones en las pruebas sin pasar por el JSON. */
@@ -17,7 +18,7 @@ final class Fabrica {
         return m;
     }
 
-    static EventoFalso rivalDerrotado() {
-        return new EventoFalso(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival");
+    static EventoJuego rivalDerrotado() {
+        return new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival");
     }
 }

@@ -17,7 +17,7 @@ public class Recompensa {
 
     /**
      * Pública para que los otros módulos puedan crear recompensas en sus pruebas.
-     * El id sirve también como idEntrega único para el Inventario (punto 6).
+     * El id (formato E.1.2, p. ej. mis_001_2) sirve también como idEntrega único para el Inventario (punto 6).
      */
     public Recompensa(String id, TipoRecompensa tipo, String idReferencia, int cantidad) {
         this.id = Objects.requireNonNull(id, "id");

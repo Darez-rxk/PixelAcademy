@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import pixelacademy.nucleo.EventoJuego;
 import pixelacademy.nucleo.TipoEvento;
 
 class ObjetivoYLogroTest {
@@ -14,8 +15,8 @@ class ObjetivoYLogroTest {
     @Test
     void objetivoAvanzaSoloConEventosQueCoinciden() {
         Objetivo objetivo = new Objetivo("Derrota rivales", TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival", 2);
-        objetivo.registrarAvance(new EventoFalso(TipoEvento.ENEMIGO_DERROTADO, "ayudante_catedra"));
-        objetivo.registrarAvance(new EventoFalso(TipoEvento.OBJETO_OBTENIDO, "estudiante_rival"));
+        objetivo.registrarAvance(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "ayudante_catedra"));
+        objetivo.registrarAvance(new EventoJuego(TipoEvento.OBJETO_OBTENIDO, "estudiante_rival"));
         assertEquals("Derrota rivales: 0/2", objetivo.describirAvance());
         objetivo.registrarAvance(Fabrica.rivalDerrotado());
         assertEquals("Derrota rivales: 1/2", objetivo.describirAvance());
@@ -34,7 +35,7 @@ class ObjetivoYLogroTest {
     @Test
     void logroSeDesbloqueaYAvisaUnaSolaVez() {
         Logro logro = new Logro("LOG-001", "Cazador", TipoEvento.ENEMIGO_DERROTADO, null, 2, null);
-        assertFalse(logro.evaluar(new EventoFalso(TipoEvento.ENEMIGO_DERROTADO, "ayudante_catedra")));
+        assertFalse(logro.evaluar(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "ayudante_catedra")));
         assertTrue(logro.evaluar(Fabrica.rivalDerrotado()));
         assertFalse(logro.evaluar(Fabrica.rivalDerrotado()), "RN-21: solo se notifica una vez");
         assertTrue(logro.estaDesbloqueado());
@@ -44,13 +45,13 @@ class ObjetivoYLogroTest {
     @Test
     void logroConReferenciaIgnoraOtrasEntidades() {
         Logro logro = new Logro("LOG-002", "Jefe", TipoEvento.JEFE_DERROTADO, "profesor_programacion", 1, null);
-        assertFalse(logro.evaluar(new EventoFalso(TipoEvento.JEFE_DERROTADO, "ingeniero_experto")));
-        assertTrue(logro.evaluar(new EventoFalso(TipoEvento.JEFE_DERROTADO, "profesor_programacion")));
+        assertFalse(logro.evaluar(new EventoJuego(TipoEvento.JEFE_DERROTADO, "ingeniero_experto")));
+        assertTrue(logro.evaluar(new EventoJuego(TipoEvento.JEFE_DERROTADO, "profesor_programacion")));
     }
 
     @Test
     void recompensaDeLogroQuedaPendienteHastaEntregarse() {
-        Recompensa premio = new Recompensa("LOG-001#1", TipoRecompensa.OBJETO, "esencia_mana", 1);
+        Recompensa premio = new Recompensa("log_001_1", TipoRecompensa.OBJETO, "esencia_mana", 1);
         Logro logro = new Logro("LOG-001", "Cazador", TipoEvento.ENEMIGO_DERROTADO, null, 1, premio);
         assertNull(logro.recompensaPendiente());
         logro.evaluar(Fabrica.rivalDerrotado());

@@ -11,6 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import pixelacademy.nucleo.EventoJuego;
 import pixelacademy.nucleo.TipoEvento;
 
 class GestorGuardadoTest {
@@ -40,7 +41,7 @@ class GestorGuardadoTest {
             gestor.alRecibirEvento(Fabrica.rivalDerrotado());
         }
         gestor.activarMision("MIS-002");
-        gestor.alRecibirEvento(new EventoFalso(TipoEvento.ENEMIGO_DERROTADO, "ayudante_catedra"));
+        gestor.alRecibirEvento(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "ayudante_catedra"));
         progreso.calcular(List.of(new NivelFalso(true, false)), gestor.misiones());
     }
 
