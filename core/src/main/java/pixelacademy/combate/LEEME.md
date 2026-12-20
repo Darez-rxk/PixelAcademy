@@ -37,6 +37,7 @@ classDiagram
         #ampliarSaludMaxima(cantidad: int) void
         #restablecer(posicion: Vector2) void
         #desplazar(direccion: Vector2, distancia: float) void
+        #obtenerSalud() AtributoVital «v5»
         #porcentajeSalud() float
         +getPosicion() Vector2 «pantalla»
         +getSaludActual() int «pantalla»

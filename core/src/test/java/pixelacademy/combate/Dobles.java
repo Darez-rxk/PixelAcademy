@@ -33,6 +33,7 @@ final class Dobles {
         void ampliar(int c) { ampliarSaludMaxima(c); }
         void restablecerEn(Vector2 p) { restablecer(p); }
         float porcentaje() { return porcentajeSalud(); }
+        pixelacademy.personajes.AtributoVital salud() { return obtenerSalud(); }
     }
 
     /**

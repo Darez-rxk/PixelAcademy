@@ -155,6 +155,14 @@ public abstract class Combatiente {
         posicion.add(paso);
     }
 
+    /**
+     * v5: la salud como AtributoVital, solo para subclases (diagrama: #salud).
+     * Personaje la pasa a Evolucion para validar el tope y subir el máximo. El atributo sigue privado.
+     */
+    protected AtributoVital obtenerSalud() {
+        return salud;
+    }
+
     /** Salud actual / salud máxima, entre 0 y 1 (fases del jefe, RN-30). */
     protected float porcentajeSalud() {
         return (float) salud.obtenerValorActual() / salud.obtenerValorMaximo();

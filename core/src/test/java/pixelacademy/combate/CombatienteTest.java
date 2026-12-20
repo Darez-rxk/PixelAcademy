@@ -83,6 +83,15 @@ class CombatienteTest {
     }
 
     @Test
+    void lasSubclasesVenLaMismaSaludQueUsaCombatiente_v5() {
+        CombatienteDoble c = nuevo(100, 0, 0);
+        c.salud().aumentarMaximo(20);
+        assertEquals(120, c.getSaludMaxima());
+        c.recibirDanio(30);
+        assertEquals(70, c.salud().obtenerValorActual());
+    }
+
+    @Test
     void recibirDanioDevuelveElDanioAplicado_v5() {
         CombatienteDoble c = nuevo(40, 0, 0);
         assertEquals(15, c.recibirDanio(15));

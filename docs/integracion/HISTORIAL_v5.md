@@ -25,6 +25,7 @@ Resultado: 396 pruebas en verde (antes 382) y el MVP sin cambios de comportamien
 | Combatiente | `recibirDanio(int): void` → `recibirDanio(int): int`, que devuelve el daño aplicado | Diagrama final 1.0. Sirve para mostrar el número de daño real. Se actualizaron los overrides de Personaje (invulnerabilidad) y Jefe (fases) y los dobles de prueba. |
 | Combatiente | `#curar(int): boolean` → `+curar(int): int` (público, devuelve lo recuperado) | Diagrama final 1.0. Personaje.recuperar sigue devolviendo boolean (`curar(...) > 0`), así Inventario no cambia. |
 | Combatiente, Personaje, Enemigo, Jefe | `alSerDerrotado()` → `#derrotar()` | Nombre del diagrama final 1.0. Misma plantilla: se llama una sola vez al llegar la salud a 0 (RN-32). |
+| Combatiente | `#obtenerSalud(): AtributoVital` (protegido) | Pedido de Personajes, aprobado por integración. Coincide con `#salud` del diagrama sin hacer público el atributo: Personaje se lo pasa a Evolucion para validar el tope y llamar a `aumentarMaximo`. `ampliarSaludMaxima` se mantiene y ahora delega en `salud.aumentarMaximo`. |
 | Combatiente | Se borra el constructor sin parámetros `@Deprecated` | Era de transición para el esqueleto de Personaje (v3); ya nadie lo usa. |
 | Jefe | `+verificarFaseDos(): boolean` | Diagrama final 1.0. Saca la condición "salud ≤ 50 %" (RN-30) a un método con nombre; `recibirDanio` lo usa para cambiar de fase. |
 | HabilidadEnemigo | `estaDisponible()` → `verificarRecarga()` | Convención `verificar…`. Se actualizaron Enemigo y los tests. |
@@ -32,4 +33,4 @@ Resultado: 396 pruebas en verde (antes 382) y el MVP sin cambios de comportamien
 
 No se crean los controladores, Proyectil, CalculadoraDanio, BotinSuelo, EntradaBotin, InterfazCombateHUD ni las clases Evento* del diagrama: según la sección 6 del plan v5 ya tienen su correspondencia en el código (SistemaCombate, Enemigo/Jefe, BusEventos + EventoJuego) y se mantienen para no romper el MVP.
 
-Pruebas: 1 nueva (`recibirDanioDevuelveElDanioAplicado_v5`), aserciones nuevas de `verificarFaseDos` en JefeTest y `curar` en CombatienteTest; 397 en verde en total (antes 396). MVP sin cambios de comportamiento.
+Pruebas: 2 nuevas (`recibirDanioDevuelveElDanioAplicado_v5`, `lasSubclasesVenLaMismaSaludQueUsaCombatiente_v5`), aserciones nuevas de `verificarFaseDos` en JefeTest y `curar` en CombatienteTest; 398 en verde en total (antes 396). MVP sin cambios de comportamiento.
