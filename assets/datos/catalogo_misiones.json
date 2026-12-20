@@ -2,7 +2,7 @@
   "misiones": [
     {
       "id": "MIS-001",
-      "titulo": "Primer día en la facultad",
+      "titulo": "Primer día en la facultad de sistemas",
       "descripcion": "Abre paso por el patio de la Facultad de Ingeniería de Sistemas.",
       "obligatoria": true,
       "nivel": 1,
