@@ -52,3 +52,25 @@ Pruebas: 2 nuevas (`recibirDanioDevuelveElDanioAplicado_v5`, `lasSubclasesVenLaM
 No se crean ControladorObjetos, HerramientaRuptura ni CapacidadAtaque del diagrama: según la sección 6 del plan v5, los controladores ya tienen su correspondencia en el código (Inventario hace hoy lo que el diagrama reparte entre Inventario y ControladorObjetos), y se mantienen para no romper el MVP. Equipable sigue con su nombre porque el plan v5 no lo renombra.
 
 Pruebas: 1 nueva (`obtenerIdDevuelveElIdentificadorDelCatalogo_v5`); 399 en verde en total (antes 398). MVP sin cambios de comportamiento.
+
+## PR Personajes (M1)
+
+| Clase | Cambio | Por qué |
+|---|---|---|
+| MovimientoPersonaje (clase nueva) | `velocidadBase`, `velocidadActual`, `fuerzaSalto`, `saltosMaximos = 1`, `saltosRealizados`, `enSuelo`, con `mover`, `saltar(): boolean`, `actualizar` y `modificarVelocidad(factor)` | Diagrama final 1.0. Saca de Personaje la lógica de movimiento y salto (SRP). La posición sigue en Combatiente (privada), así que `mover` **devuelve** el desplazamiento (`Vector2`) y Personaje lo aplica; con eso MovimientoPersonaje no necesita conocer a Personaje, como indica la flecha del diagrama. 7 pruebas nuevas. |
+| Personaje | El movimiento delega en MovimientoPersonaje; `mover`, `calcularSiguientePosicion`, `ubicarEn`, `saltar` y `estaEnElAire` se mantienen | Así Juego, Mundo y Combate no cambian (plan v5). |
+| DobleSalto | Sube `saltosMaximos` a 2 hasta aterrizar y hace el salto adicional | Plan v5. Mismo efecto del Anexo A.3: un salto adicional en el aire. |
+| CarreraVeloz | Usa `modificarVelocidad(1.5)`; al terminar los 3 s, Personaje vuelve a `modificarVelocidad(1)` | Plan v5. Mismo +50 % del Anexo A.3. |
+| Personaje | `manaActual`/`manaMaximo` → `mana: AtributoVital` | Diagrama final 1.0. "Nunca negativo ni mayor que el máximo" (rfh15, rfa10) vive en AtributoVital. `getManaActual`/`getManaMaximo` siguen para el HUD. |
+| EvolucionPersonaje → Evolucion | Nueva firma `aplicarEvolucion(atributo: AtributoVital, cantidad: int): boolean`; `autorizarMejora` pasa a privado | Diagrama final 1.0 (firma acordada con integración). Evolucion valida el tope (200 / 50) con el máximo del propio atributo y llama a `aumentarMaximo`. Para la salud, Personaje le pasa `obtenerSalud()` de Combatiente; para el maná, su `mana`. Sigue siendo el receptor de EXPERIENCIA. |
+| Habilidad | `estaDisponible` → `verificarDisponibilidad` | Convención `verificar…`. Solo lo usaban Habilidad y sus pruebas. |
+| GestorHabilidades | `-estaDesbloqueada` → `-verificarDesbloqueo` | Nombre del diagrama final 1.0 (método privado). |
+| Apariencia | `+crearApariencia(cabello, ojos, piel, vestimenta)` estático | En Java el constructor se llama como la clase: es un método de fábrica con el nombre del diagrama. El constructor se mantiene. |
+| Personaje | `+crearPersonaje(nombre, apariencia, bus, catalogo)` estático | Igual que crearApariencia. Pide además el bus y el catálogo que necesita el constructor (contrato v4). |
+| Personaje | `+reaparecer()` sin parámetro, además de `reaparecer(puntoInicio)` | Diagrama final 1.0. Usa el último punto de inicio con el que reapareció; Nivel sigue usando la versión con punto. |
+| PersonajeTest | La clase anidada `Evolucion` pasa a `MejorasPermanentes` | Tapaba a la clase `Evolucion` nueva dentro de las pruebas. |
+| docs/personajes | Diagrama PlantUML del paquete con las firmas v5 | Para que el líder explique el módulo con los nombres nuevos. |
+
+Comentarios actualizados (sin cambio de código) en Recompensa, ReceptorRecompensa y Combatiente, donde se nombraba a EvolucionPersonaje.
+
+Pruebas: 11 nuevas (MovimientoPersonajeTest, Evolucion con AtributoVital, reaparecer sin parámetro y fábricas); 410 en verde en total (antes 399). MVP sin cambios de comportamiento.

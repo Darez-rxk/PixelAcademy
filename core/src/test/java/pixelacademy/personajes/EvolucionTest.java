@@ -11,29 +11,46 @@ import org.junit.jupiter.api.Test;
 import pixelacademy.misiones.Recompensa;
 import pixelacademy.misiones.TipoRecompensa;
 
-@DisplayName("EvolucionPersonaje (rfep16 a rfep20, Anexo A.4)")
-class EvolucionPersonajeTest {
-    private EvolucionPersonaje evolucion;
+@DisplayName("Evolucion (rfep16 a rfep20, Anexo A.4)")
+class EvolucionTest {
+    private Evolucion evolucion;
 
     @BeforeEach
     void crear() {
-        evolucion = new EvolucionPersonaje();
+        evolucion = new Evolucion();
     }
 
     @Test
-    void autorizaHastaElTopeYRechazaPorEncima() {
-        assertTrue(evolucion.autorizarMejora(TipoAtributo.SALUD, 200));
-        assertFalse(evolucion.autorizarMejora(TipoAtributo.SALUD, 220));
-        assertTrue(evolucion.autorizarMejora(TipoAtributo.MANA, 50));
-        assertFalse(evolucion.autorizarMejora(TipoAtributo.MANA, 55));
+    void subeElMaximoDeSaludHastaDoscientosYRechazaPorEncima() {
+        AtributoVital salud = new AtributoVital(TipoAtributo.SALUD, 180);
+        assertTrue(evolucion.aplicarEvolucion(salud, 20));
+        assertEquals(200, salud.obtenerValorMaximo());
+        assertFalse(evolucion.aplicarEvolucion(salud, 20));
+        assertEquals(200, salud.obtenerValorMaximo(), "rechazada: sin cambios (rfep17)");
+    }
+
+    @Test
+    void subeElMaximoDeManaHastaCincuentaYRechazaPorEncima() {
+        AtributoVital mana = new AtributoVital(TipoAtributo.MANA, 45);
+        assertTrue(evolucion.aplicarEvolucion(mana, 5));
+        assertFalse(evolucion.aplicarEvolucion(mana, 5));
+        assertEquals(50, mana.obtenerValorMaximo());
     }
 
     @Test
     void cuentaSoloLasMejorasAplicadas() {
-        evolucion.autorizarMejora(TipoAtributo.SALUD, 120);
-        evolucion.autorizarMejora(TipoAtributo.MANA, 25);
-        evolucion.autorizarMejora(TipoAtributo.MANA, 55);
+        AtributoVital mana = new AtributoVital(TipoAtributo.MANA, 45);
+        evolucion.aplicarEvolucion(mana, 5);
+        evolucion.aplicarEvolucion(mana, 5);
+        evolucion.aplicarEvolucion(new AtributoVital(TipoAtributo.SALUD, 100), 20);
         assertEquals(2, evolucion.getMejorasAplicadas());
+    }
+
+    @Test
+    void rechazaAtributoNuloOCantidadNoPositiva() {
+        assertFalse(evolucion.aplicarEvolucion(null, 5));
+        assertFalse(evolucion.aplicarEvolucion(new AtributoVital(TipoAtributo.MANA, 20), 0));
+        assertEquals(0, evolucion.getMejorasAplicadas());
     }
 
     @Test

@@ -135,7 +135,7 @@ public abstract class Combatiente {
         return salud.recuperar(cantidad);
     }
 
-    /** Sube la salud máxima (mejora permanente). Los topes los valida EvolucionPersonaje (RN-06). */
+    /** Sube la salud máxima (mejora permanente). Los topes los valida Evolucion (RN-06). */
     protected void ampliarSaludMaxima(int cantidad) {
         salud.aumentarMaximo(cantidad);
     }

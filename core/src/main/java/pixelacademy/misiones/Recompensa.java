@@ -42,7 +42,7 @@ public class Recompensa {
         return false;
     }
 
-    // --- Lecturas para los receptores (EvolucionPersonaje, GestorHabilidades, Inventario,
+    // --- Lecturas para los receptores (Evolucion, GestorHabilidades, Inventario,
     //     Nivel, SistemaCombate). Pendientes de aprobación del chat de integración. ---
 
     public String getId() {

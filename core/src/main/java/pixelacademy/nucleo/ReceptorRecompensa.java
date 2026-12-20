@@ -4,7 +4,7 @@ import pixelacademy.misiones.Recompensa;
 
 /**
  * Clase compartida congelada (contrato v3, punto 9).
- * Un receptor por tipo de recompensa: EXPERIENCIA → EvolucionPersonaje,
+ * Un receptor por tipo de recompensa: EXPERIENCIA → Evolucion,
  * PODER → GestorHabilidades, OBJETO → Inventario, DESBLOQUEO_ZONA → Nivel,
  * HABILITAR_JEFE → SistemaCombate.
  */

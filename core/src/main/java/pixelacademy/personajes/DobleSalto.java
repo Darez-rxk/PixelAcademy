@@ -11,6 +11,7 @@ public class DobleSalto extends Habilidad {
         super(ID, 4, 0f, 1f);
     }
 
+    /** Sube los saltos máximos a 2 hasta aterrizar y hace el salto adicional (Anexo A.3). */
     @Override
     protected void aplicarEfecto(Personaje personaje) {
         personaje.saltarEnElAire();

@@ -39,7 +39,7 @@ public class GestorHabilidades implements ReceptorRecompensa {
 
     /** rfh12: agrega la habilidad si aún no está desbloqueada (sin duplicados). */
     public void desbloquear(Habilidad habilidad) {
-        if (habilidad != null && !estaDesbloqueada(habilidad)) {
+        if (habilidad != null && !verificarDesbloqueo(habilidad)) {
             desbloqueadas.add(habilidad);
         }
     }
@@ -50,7 +50,7 @@ public class GestorHabilidades implements ReceptorRecompensa {
      * equipada"), si la ranura no existe o está ocupada ("No hay ranuras de habilidad disponibles").
      */
     public boolean equipar(Habilidad habilidad, int ranura) {
-        if (habilidad == null || !ranuraValida(ranura) || !estaDesbloqueada(habilidad)) {
+        if (habilidad == null || !ranuraValida(ranura) || !verificarDesbloqueo(habilidad)) {
             return false;
         }
         if (estaEquipada(habilidad) || equipadas[ranura - 1] != null) {
@@ -95,7 +95,7 @@ public class GestorHabilidades implements ReceptorRecompensa {
             return false;
         }
         String idHabilidad = recompensa.getIdReferencia();
-        if (estaDesbloqueada(idHabilidad)) {
+        if (verificarDesbloqueo(idHabilidad)) {
             return true;
         }
         Supplier<Habilidad> fabrica = CATALOGO.get(idHabilidad);
@@ -109,7 +109,7 @@ public class GestorHabilidades implements ReceptorRecompensa {
         return true;
     }
 
-    private boolean estaDesbloqueada(String nombre) {
+    private boolean verificarDesbloqueo(String nombre) {
         for (Habilidad habilidad : desbloqueadas) {
             if (habilidad.tieneNombre(nombre)) {
                 return true;
@@ -118,7 +118,7 @@ public class GestorHabilidades implements ReceptorRecompensa {
         return false;
     }
 
-    private boolean estaDesbloqueada(Habilidad habilidad) {
+    private boolean verificarDesbloqueo(Habilidad habilidad) {
         return buscarDesbloqueada(habilidad) != null;
     }
 

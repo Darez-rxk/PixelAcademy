@@ -65,6 +65,15 @@ class PersonajeTest {
         }
 
         @Test
+        void lasFabricasDelDiagramaCreanPersonajeYApariencia() {
+            Apariencia apariencia = Apariencia.crearApariencia("rojo", null, "clara", "deportiva");
+            assertTrue(apariencia.tieneRasgos("rojo", Apariencia.POR_DEFECTO, "clara", "deportiva"));
+            Personaje creado = Personaje.crearPersonaje("Lia", apariencia, bus, null);
+            assertEquals("Lia", creado.getNombre());
+            assertEquals(20, creado.getManaActual());
+        }
+
+        @Test
         void sinAparienciaUsaLaPorDefecto() {
             Personaje sinApariencia = new Personaje(inventario, "Sofia", null, bus);
             assertTrue(sinApariencia.puedeActuar());
@@ -156,7 +165,7 @@ class PersonajeTest {
 
     @Nested
     @DisplayName("Evolución (rfep16, rfep17, rfep19, RN-06)")
-    class Evolucion {
+    class MejorasPermanentes {
         @Test
         void tonicoDeVitalidadSubeLaSaludMaximaHastaDoscientos() {
             for (int i = 0; i < 5; i++) {
@@ -221,6 +230,18 @@ class PersonajeTest {
             assertEquals(inicio, personaje.getPosicion());
             personaje.recibirDanio(99);
             assertTrue(personaje.puedeActuar(), "la salud volvió a 100");
+        }
+
+        @Test
+        void sinParametroReapareceEnElUltimoPuntoDeInicio() {
+            derrotar();
+            personaje.reaparecer(new Vector2(64, 32));
+            personaje.ubicarEn(new Vector2(300, 300));
+            avanzar(Personaje.INVULNERABILIDAD_TRAS_IMPACTO);
+            derrotar();
+            personaje.reaparecer();
+            assertTrue(personaje.puedeActuar());
+            assertEquals(new Vector2(64, 32), personaje.getPosicion());
         }
 
         @Test
@@ -418,7 +439,7 @@ class PersonajeTest {
         void registraUnReceptorParaExperienciaYOtroParaPoder() {
             GestorMisionesEspia misiones = new GestorMisionesEspia();
             personaje.registrarReceptores(misiones);
-            assertTrue(misiones.receptorDe(TipoRecompensa.EXPERIENCIA) instanceof EvolucionPersonaje);
+            assertTrue(misiones.receptorDe(TipoRecompensa.EXPERIENCIA) instanceof Evolucion);
             assertTrue(misiones.receptorDe(TipoRecompensa.PODER) instanceof GestorHabilidades);
             assertSame(inventario, misiones.receptorDe(TipoRecompensa.OBJETO));
             assertSame(null, misiones.receptorDe(TipoRecompensa.HABILITAR_JEFE));

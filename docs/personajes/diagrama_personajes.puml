@@ -1,12 +1,15 @@
 @startuml Modulo1_Personajes
 ' Pixel Academy · Módulo 1 · Personajes (pixelacademy.personajes)
-' Basado en contrato_integracion_v4.
+' Diagrama final 1.0 llevado al código (plan v5). Solo se muestran los miembros principales.
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
 hide empty members
 
 package "pixelacademy.combate" {
-  abstract class Combatiente
+  abstract class Combatiente {
+    #obtenerSalud(): AtributoVital
+    #derrotar(): void {abstract}
+  }
 }
 package "pixelacademy.inventario" {
   class Inventario
@@ -24,46 +27,61 @@ package "pixelacademy.mundo" {
 package "pixelacademy.personajes" {
   class Personaje {
     -nombre: String
-    -manaActual: int
-    -manaMaximo: int
+    -mana: AtributoVital
     -tiempoInvulnerable: float
-    +Personaje(nombre: String, apariencia: Apariencia, bus: BusEventos, catalogo: CatalogoObjetos)
-    -inicializarAtributosBase(): void
-    +personalizarApariencia(apariencia: Apariencia): void
-    +recibirDanio(danio: int): void
-    #alSerDerrotado(): void
+    +{static} crearPersonaje(nombre, apariencia, bus, catalogo): Personaje
+    +recibirDanio(danio: int): int
+    #derrotar(): void
     #calcularAtaque(): int
-    +recuperar(atributo: AtributoVital, cantidad: int): boolean
-    +aplicarEvolucion(atributo: AtributoVital, cantidad: int): boolean
+    +recuperar(atributo: TipoAtributo, cantidad: int): boolean
+    +aplicarEvolucion(atributo: TipoAtributo, cantidad: int): boolean
     +consumirMana(costo: int): boolean
     +puedeActuar(): boolean
+    +reaparecer(): void
     +reaparecer(puntoInicio: Vector2): void
     +usarHabilidad(ranura: int): boolean
     +mover(direccion: Direccion, delta: float): void
-    +saltar(): void
-    +interactuar(elemento: Interactuable): void
-    +actualizarRecarga(delta: float): void «redefinido»
     +calcularSiguientePosicion(direccion: Direccion, delta: float): Vector2
     +ubicarEn(posicion: Vector2): void
+    +saltar(): void
+    +interactuar(elemento: Interactuable): void
+    +actualizarRecarga(delta: float): void
     +equiparHabilidad(idHabilidad: String, ranura: int): boolean
     +registrarReceptores(gestor: GestorMisiones): void
-    +recibirEntrega(idEntrega: String, idsObjetos: List<String>): boolean
-    +recogerBotin(enemigo: Enemigo): boolean
-    +seleccionarObjeto(indice: int): void
-    +usarObjetoSeleccionado(receptor: ReceptorDeObjeto): boolean
-    +descartarObjetoSeleccionado(): boolean
-    +mostrarInventarioEn(vista: VistaInventario): void
-    +registrarEstadoDeIngreso(): void
-    +restablecerEstadoDeIngreso(): void
+    +estaEnAlcanceDeAtaque(distancia: float): boolean
+    +calcularRecargaDeAtaque(): float
+    ' + delegaciones al Inventario (contrato v4) y gets de pantalla
   }
 
-  class EvolucionPersonaje {
+  class MovimientoPersonaje {
+    -velocidadBase: float
+    -velocidadActual: float
+    -fuerzaSalto: float
+    -saltosMaximos: int = 1
+    -saltosRealizados: int
+    -enSuelo: boolean
+    +mover(direccion: Direccion, delta: float): Vector2
+    +saltar(): boolean
+    +actualizar(delta: float): void
+    +modificarVelocidad(factor: float): void
+  }
+
+  class AtributoVital {
+    -tipo: TipoAtributo
+    -valorActual: int
+    -valorMaximo: int
+    +consumir(cantidad: int): int
+    +recuperar(cantidad: int): int
+    +aumentarMaximo(cantidad: int): void
+    +verificarAgotado(): boolean
+  }
+
+  class Evolucion {
     -TOPE_SALUD: int = 200 {static}
     -TOPE_MANA: int = 50 {static}
     -experiencia: int
     -mejorasAplicadas: int
-    +autorizarMejora(atributo: AtributoVital, nuevoMaximo: int): boolean
-    +ganarExperiencia(puntos: int): void
+    +aplicarEvolucion(atributo: AtributoVital, cantidad: int): boolean
     +recibirRecompensa(recompensa: Recompensa): boolean
   }
 
@@ -72,7 +90,7 @@ package "pixelacademy.personajes" {
     -colorOjos: String
     -colorPiel: String
     -estiloVestimenta: String
-    +Apariencia(cabello: String, ojos: String, piel: String, vestimenta: String)
+    +{static} crearApariencia(cabello, ojos, piel, vestimenta): Apariencia
   }
 
   class GestorHabilidades {
@@ -82,7 +100,7 @@ package "pixelacademy.personajes" {
     +activar(ranura: int, personaje: Personaje): boolean
     +actualizarRecargas(delta: float): void
     +recibirRecompensa(recompensa: Recompensa): boolean
-    -estaDesbloqueada(nombre: String): boolean
+    -verificarDesbloqueo(nombre: String): boolean
   }
 
   abstract class Habilidad {
@@ -93,19 +111,13 @@ package "pixelacademy.personajes" {
     -tiempoRestante: float
     +ejecutar(personaje: Personaje): boolean
     #{abstract} aplicarEfecto(personaje: Personaje): void
-    +estaDisponible(): boolean
+    +verificarDisponibilidad(): boolean
     +actualizarRecarga(delta: float): void
   }
 
-  class DobleSalto {
-    #aplicarEfecto(personaje: Personaje): void
-  }
-  class CarreraVeloz {
-    #aplicarEfecto(personaje: Personaje): void
-  }
-  class RegeneracionMana {
-    #aplicarEfecto(personaje: Personaje): void
-  }
+  class DobleSalto
+  class CarreraVeloz
+  class RegeneracionMana
 
   enum Direccion {
     ARRIBA
@@ -113,14 +125,14 @@ package "pixelacademy.personajes" {
     IZQUIERDA
     DERECHA
   }
-  enum AtributoVital {
+  enum TipoAtributo {
     SALUD
     MANA
   }
 }
 
 Combatiente <|-- Personaje
-ReceptorRecompensa <|.. EvolucionPersonaje
+ReceptorRecompensa <|.. Evolucion
 ReceptorRecompensa <|.. GestorHabilidades
 Habilidad <|-- DobleSalto
 Habilidad <|-- CarreraVeloz
@@ -129,11 +141,15 @@ Habilidad <|-- RegeneracionMana
 Personaje *-- "1" Apariencia
 Personaje *-- "1" GestorHabilidades
 Personaje *-- "1" Inventario
-Personaje *-- "1" EvolucionPersonaje
+Personaje *-- "1" Evolucion
+Personaje *-- "1" MovimientoPersonaje
+Personaje *-- "1" AtributoVital : mana
+Combatiente *-- "1" AtributoVital : salud
 Personaje --> "1" BusEventos : publica >
 GestorHabilidades --> "0..*" Habilidad : desbloqueadas
 GestorHabilidades --> "0..3" Habilidad : equipadas
-Personaje ..> Direccion
-Personaje ..> AtributoVital
+AtributoVital ..> TipoAtributo
+MovimientoPersonaje ..> Direccion
+Evolucion ..> AtributoVital
 Personaje ..> Interactuable
 @enduml

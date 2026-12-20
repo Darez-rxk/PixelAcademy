@@ -32,7 +32,7 @@ public abstract class Habilidad {
      * deshabilitadas o maná insuficiente), no aplica efectos ni descuenta maná.
      */
     public boolean ejecutar(Personaje personaje) {
-        if (personaje == null || !estaDisponible()) {
+        if (personaje == null || !verificarDisponibilidad()) {
             return false;
         }
         if (!personaje.consumirMana(costoMana)) {
@@ -46,7 +46,7 @@ public abstract class Habilidad {
     protected abstract void aplicarEfecto(Personaje personaje);
 
     /** true cuando terminó su tiempo de recarga. */
-    public boolean estaDisponible() {
+    public boolean verificarDisponibilidad() {
         return tiempoRestante <= 0f;
     }
 
