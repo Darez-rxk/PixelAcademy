@@ -8,7 +8,7 @@ skinparam class {
   BorderColor #444444
   ArrowColor #444444
 }
-title Módulo 3 · Inventario y objetos (pixelacademy.inventario)\nContrato v4 (en azul: firmas agregadas en v4)
+title Módulo 3 · Inventario y objetos (pixelacademy.inventario)\nContrato v5 · diagrama final 1.0 (en azul: firmas agregadas en v4)
 
 package "pixelacademy.inventario" {
 
@@ -18,7 +18,7 @@ package "pixelacademy.inventario" {
     -entregasRegistradas: Set<String>
     +seleccionarSlot(indice: int): void
     +recibirEntrega(idEntrega: String, idsObjetos: List<String>): boolean
-    -hayCapacidad(objetos: List<Objeto>): boolean
+    -verificarCapacidad(objetos: List<Objeto>): boolean
     +usarSobrePersonaje(personaje: Personaje): boolean
     +usarSobreElemento(personaje: Personaje, receptor: ReceptorDeObjeto): boolean
     +equiparArma(indice: int): boolean
@@ -36,8 +36,8 @@ package "pixelacademy.inventario" {
 
   class Slot {
     -cantidad: int
-    +estaVacio(): boolean
-    +puedeApilar(objeto: Objeto): boolean
+    +verificarVacio(): boolean
+    +verificarApilamiento(objeto: Objeto): boolean
     +agregar(objeto: Objeto): boolean
     +quitarUnidad(): void
     +vaciar(): void
@@ -47,7 +47,7 @@ package "pixelacademy.inventario" {
     -definiciones: Map<String, String>
     +cargar(ruta: String): void
     +crearObjeto(id: String): Objeto
-    +existe(id: String): boolean
+    +verificarExistencia(id: String): boolean
   }
 
   abstract class Objeto {
@@ -55,8 +55,9 @@ package "pixelacademy.inventario" {
     -nombre: String
     -descripcion: String
     -esencial: boolean
-    +puedeApilarseCon(otro: Objeto, cantidadActual: int): boolean
-    +puedeDescartarse(): boolean
+    +verificarApilamiento(otro: Objeto, cantidadActual: int): boolean
+    +verificarDescarte(): boolean
+    +obtenerId(): String
   }
 
   interface AplicableAPersonaje <<interface>> {
@@ -64,12 +65,12 @@ package "pixelacademy.inventario" {
   }
   interface Equipable <<interface>> {
     +calcularAtaque(ataqueBase: int): int
-    +estaEnAlcance(distancia: float): boolean
+    +verificarAlcance(distancia: float): boolean
     +calcularRecarga(recargaBase: float): float
   }
   interface UtilizableEnEscenario <<interface>> {
-    +esCompatibleCon(idElemento: String): boolean
-    +seConsumeAlUsar(): boolean
+    +verificarCompatibilidad(idElemento: String): boolean
+    +verificarConsumo(): boolean
   }
   interface VistaInventario <<interface>> #E8F0FC {
     +mostrarEspacio(indice: int, idObjeto: String, nombre: String, cantidad: int, seleccionado: boolean, equipado: boolean): void
@@ -79,10 +80,10 @@ package "pixelacademy.inventario" {
   }
 
   class Consumible {
-    -atributo: AtributoVital
+    -atributo: TipoAtributo
     -cantidad: int
     +aplicarA(personaje: Personaje): boolean
-    +puedeApilarseCon(otro: Objeto, cantidadActual: int): boolean
+    +verificarApilamiento(otro: Objeto, cantidadActual: int): boolean
   }
   class ConsumibleEvolucion {
     +aplicarA(personaje: Personaje): boolean
@@ -92,19 +93,19 @@ package "pixelacademy.inventario" {
     -alcance: float
     -tiempoRecarga: float
     +calcularAtaque(ataqueBase: int): int
-    +estaEnAlcance(distancia: float): boolean
+    +verificarAlcance(distancia: float): boolean
     +calcularRecarga(recargaBase: float): float
   }
   class Herramienta {
     -tipoCompatible: String
-    +esCompatibleCon(idElemento: String): boolean
-    +seConsumeAlUsar(): boolean
+    +verificarCompatibilidad(idElemento: String): boolean
+    +verificarConsumo(): boolean
   }
   class Llave {
     -idPuerta: String
     -seConsume: boolean
-    +esCompatibleCon(idElemento: String): boolean
-    +seConsumeAlUsar(): boolean
+    +verificarCompatibilidad(idElemento: String): boolean
+    +verificarConsumo(): boolean
   }
   class ObjetoEspecial
 }
@@ -119,7 +120,7 @@ package "Otros módulos (solo lo que usa Inventario)" #F5F5F5 {
   class Personaje
   class BusEventos
   class Recompensa
-  enum AtributoVital {
+  enum TipoAtributo {
     SALUD
     MANA
   }
@@ -147,7 +148,7 @@ Consumible ..|> AplicableAPersonaje
 Arma ..|> Equipable
 Herramienta ..|> UtilizableEnEscenario
 Llave ..|> UtilizableEnEscenario
-Consumible --> AtributoVital
+Consumible --> TipoAtributo
 Personaje *-- "1" Inventario
 AplicableAPersonaje ..> Personaje
 @enduml

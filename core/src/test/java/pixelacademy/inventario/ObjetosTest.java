@@ -83,4 +83,10 @@ class ObjetosTest {
         assertTrue(catalogo.crearObjeto("manual_algoritmos").verificarDescarte());
         assertFalse(catalogo.crearObjeto("sello_excelencia_epn").verificarDescarte());
     }
+
+    @Test
+    void obtenerIdDevuelveElIdentificadorDelCatalogo_v5() {
+        assertEquals("botiquin_campus", catalogo.crearObjeto("botiquin_campus").obtenerId());
+        assertEquals("llave_mecanica", catalogo.crearObjeto("llave_mecanica").obtenerId());
+    }
 }
