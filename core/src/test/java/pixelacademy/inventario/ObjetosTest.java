@@ -40,47 +40,47 @@ class ObjetosTest {
     @Test
     void consumibleDeEvolucionTambienSeApila() {
         Objeto tonico = catalogo.crearObjeto("tonico_vitalidad");
-        assertTrue(tonico.puedeApilarseCon(catalogo.crearObjeto("tonico_vitalidad"), 9));
-        assertFalse(tonico.puedeApilarseCon(catalogo.crearObjeto("tonico_vitalidad"), 10));
+        assertTrue(tonico.verificarApilamiento(catalogo.crearObjeto("tonico_vitalidad"), 9));
+        assertFalse(tonico.verificarApilamiento(catalogo.crearObjeto("tonico_vitalidad"), 10));
     }
 
     @Test
     void armaSumaBonoYUsaSuAlcanceYRecarga() {
         Arma manual = (Arma) catalogo.crearObjeto("manual_algoritmos");
         assertEquals(22, manual.calcularAtaque(10));
-        assertTrue(manual.estaEnAlcance(60f));
-        assertFalse(manual.estaEnAlcance(61f));
+        assertTrue(manual.verificarAlcance(60f));
+        assertFalse(manual.verificarAlcance(61f));
         assertEquals(0.5f, manual.calcularRecarga(0.4f), 1e-6);
 
         Arma laser = (Arma) catalogo.crearObjeto("herramienta_laser");
         assertEquals(32, laser.calcularAtaque(10));
-        assertTrue(laser.estaEnAlcance(180f));
+        assertTrue(laser.verificarAlcance(180f));
         assertEquals(0.8f, laser.calcularRecarga(0.4f), 1e-6);
     }
 
     @Test
     void herramientaEsCompatibleConBarricadasYNoSeConsume() {
         Herramienta herramienta = (Herramienta) catalogo.crearObjeto("herramienta_laboratorio");
-        assertTrue(herramienta.esCompatibleCon("barricada"));
-        assertTrue(herramienta.esCompatibleCon("barricada_lab_01"));
-        assertFalse(herramienta.esCompatibleCon("puerta_nivel_2"));
-        assertFalse(herramienta.esCompatibleCon(null));
-        assertFalse(herramienta.seConsumeAlUsar());
+        assertTrue(herramienta.verificarCompatibilidad("barricada"));
+        assertTrue(herramienta.verificarCompatibilidad("barricada_lab_01"));
+        assertFalse(herramienta.verificarCompatibilidad("puerta_nivel_2"));
+        assertFalse(herramienta.verificarCompatibilidad(null));
+        assertFalse(herramienta.verificarConsumo());
     }
 
     @Test
     void llaveDeNivelAbreSuPuertaSeConservaYEsEsencial() {
         Llave llave = (Llave) catalogo.crearObjeto("llave_mecanica");
-        assertTrue(llave.esCompatibleCon("puerta_nivel_2"));
-        assertFalse(llave.esCompatibleCon("puerta_nivel_3"));
-        assertFalse(llave.seConsumeAlUsar());
-        assertFalse(llave.puedeDescartarse());
+        assertTrue(llave.verificarCompatibilidad("puerta_nivel_2"));
+        assertFalse(llave.verificarCompatibilidad("puerta_nivel_3"));
+        assertFalse(llave.verificarConsumo());
+        assertFalse(llave.verificarDescarte());
     }
 
     @Test
     void objetosNoEsencialesSePuedenDescartar() {
-        assertTrue(catalogo.crearObjeto("bebida_energetica").puedeDescartarse());
-        assertTrue(catalogo.crearObjeto("manual_algoritmos").puedeDescartarse());
-        assertFalse(catalogo.crearObjeto("sello_excelencia_epn").puedeDescartarse());
+        assertTrue(catalogo.crearObjeto("bebida_energetica").verificarDescarte());
+        assertTrue(catalogo.crearObjeto("manual_algoritmos").verificarDescarte());
+        assertFalse(catalogo.crearObjeto("sello_excelencia_epn").verificarDescarte());
     }
 }

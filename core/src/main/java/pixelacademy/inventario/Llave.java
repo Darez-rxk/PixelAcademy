@@ -17,12 +17,12 @@ public class Llave extends Objeto implements UtilizableEnEscenario {
     }
 
     @Override
-    public boolean esCompatibleCon(String idElemento) {
+    public boolean verificarCompatibilidad(String idElemento) {
         return idPuerta.equals(idElemento);
     }
 
     @Override
-    public boolean seConsumeAlUsar() {
+    public boolean verificarConsumo() {
         return seConsume;
     }
 

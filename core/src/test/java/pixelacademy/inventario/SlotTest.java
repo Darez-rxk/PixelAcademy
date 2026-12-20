@@ -10,9 +10,9 @@ class SlotTest {
     @Test
     void empiezaVacioYGuardaUnObjeto() {
         Slot slot = new Slot();
-        assertTrue(slot.estaVacio());
+        assertTrue(slot.verificarVacio());
         assertTrue(slot.agregar(catalogo.crearObjeto("bebida_energetica")));
-        assertFalse(slot.estaVacio());
+        assertFalse(slot.verificarVacio());
     }
 
     @Test
@@ -21,7 +21,7 @@ class SlotTest {
         for (int i = 0; i < 10; i++) {
             assertTrue(slot.agregar(catalogo.crearObjeto("bebida_energetica")));
         }
-        assertFalse(slot.puedeApilar(catalogo.crearObjeto("bebida_energetica")));
+        assertFalse(slot.verificarApilamiento(catalogo.crearObjeto("bebida_energetica")));
         assertFalse(slot.agregar(catalogo.crearObjeto("bebida_energetica")));
     }
 
@@ -47,9 +47,9 @@ class SlotTest {
         slot.agregar(catalogo.crearObjeto("bebida_energetica"));
         slot.agregar(catalogo.crearObjeto("bebida_energetica"));
         slot.quitarUnidad();
-        assertFalse(slot.estaVacio());
+        assertFalse(slot.verificarVacio());
         slot.quitarUnidad();
-        assertTrue(slot.estaVacio());
+        assertTrue(slot.verificarVacio());
     }
 
     @Test
@@ -58,7 +58,7 @@ class SlotTest {
         slot.agregar(catalogo.crearObjeto("bebida_energetica"));
         slot.agregar(catalogo.crearObjeto("bebida_energetica"));
         slot.vaciar();
-        assertTrue(slot.estaVacio());
+        assertTrue(slot.verificarVacio());
     }
 
     @Test
@@ -67,6 +67,6 @@ class SlotTest {
         slot.agregar(catalogo.crearObjeto("bebida_energetica"));
         Slot copia = slot.copia();
         copia.vaciar();
-        assertFalse(slot.estaVacio());
+        assertFalse(slot.verificarVacio());
     }
 }

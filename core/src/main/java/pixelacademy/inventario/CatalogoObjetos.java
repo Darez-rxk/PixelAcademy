@@ -58,7 +58,7 @@ public class CatalogoObjetos {
         return construir(id, definicion);
     }
 
-    public boolean existe(String id) {
+    public boolean verificarExistencia(String id) {
         return id != null && definiciones.containsKey(id);
     }
 

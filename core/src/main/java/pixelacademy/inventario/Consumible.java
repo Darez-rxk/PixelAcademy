@@ -27,7 +27,7 @@ public class Consumible extends Objeto implements AplicableAPersonaje {
 
     /** Mismo identificador y menos de 10 unidades en el espacio (RN-34). */
     @Override
-    public boolean puedeApilarseCon(Objeto otro, int cantidadActual) {
+    public boolean verificarApilamiento(Objeto otro, int cantidadActual) {
         return tieneMismoIdQue(otro) && cantidadActual < MAXIMO_POR_ESPACIO;
     }
 

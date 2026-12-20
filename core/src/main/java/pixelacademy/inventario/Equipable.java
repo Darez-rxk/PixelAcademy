@@ -10,6 +10,6 @@ import pixelacademy.personajes.*;
 
 public interface Equipable {
     int calcularAtaque(int ataqueBase);
-    boolean estaEnAlcance(float distancia);
+    boolean verificarAlcance(float distancia);
     float calcularRecarga(float recargaBase);
 }

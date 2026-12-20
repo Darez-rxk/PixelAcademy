@@ -20,7 +20,7 @@ class CatalogoObjetosTest {
             "botiquin_campus", "elixir_concentracion", "sello_excelencia_epn", "tonico_vitalidad",
             "esencia_mana", "herramienta_laboratorio"};
         for (String id : ids) {
-            assertTrue(catalogo.existe(id), id);
+            assertTrue(catalogo.verificarExistencia(id), id);
             assertNotNull(catalogo.crearObjeto(id), id);
         }
     }
@@ -45,8 +45,8 @@ class CatalogoObjetosTest {
     @Test
     void idDesconocido() {
         CatalogoObjetos catalogo = Catalogos.real();
-        assertFalse(catalogo.existe("espada_magica"));
-        assertFalse(catalogo.existe(null));
+        assertFalse(catalogo.verificarExistencia("espada_magica"));
+        assertFalse(catalogo.verificarExistencia(null));
         assertThrows(IllegalArgumentException.class, () -> catalogo.crearObjeto("espada_magica"));
     }
 

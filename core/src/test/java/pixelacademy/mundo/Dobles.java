@@ -78,12 +78,12 @@ final class Dobles {
         }
 
         @Override
-        public boolean esCompatibleCon(String idElemento) {
+        public boolean verificarCompatibilidad(String idElemento) {
             return idCompatible.equals(idElemento);
         }
 
         @Override
-        public boolean seConsumeAlUsar() {
+        public boolean verificarConsumo() {
             return false;
         }
     }
