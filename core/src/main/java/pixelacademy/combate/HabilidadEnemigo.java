@@ -34,7 +34,7 @@ public class HabilidadEnemigo {
         this.tiempoRestante = 0f;
     }
 
-    public boolean estaDisponible() {
+    public boolean verificarRecarga() {
         return tiempoRestante <= 0f;
     }
 

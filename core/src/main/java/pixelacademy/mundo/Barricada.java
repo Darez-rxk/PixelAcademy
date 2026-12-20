@@ -39,7 +39,7 @@ public class Barricada extends ElementoEscenario implements ReceptorDeObjeto {
     /** Punto 5: devuelve true solo si la barricada se rompió con este objeto. */
     @Override
     public boolean recibirObjeto(UtilizableEnEscenario objeto) {
-        if (estaRota() || objeto == null || !objeto.esCompatibleCon(getId())) {
+        if (estaRota() || objeto == null || !objeto.verificarCompatibilidad(getId())) {
             return false;
         }
         golpesRestantes = 0;

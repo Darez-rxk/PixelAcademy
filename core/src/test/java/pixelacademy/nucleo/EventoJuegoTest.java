@@ -10,23 +10,23 @@ import static org.junit.jupiter.api.Assertions.*;
 class EventoJuegoTest {
 
     @Test
-    void coincideConElMismoTipoEIdentificador() {
+    void verificarCoincidenciaElMismoTipoEIdentificador() {
         EventoJuego evento = new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival");
-        assertTrue(evento.coincideCon(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival"));
+        assertTrue(evento.verificarCoincidencia(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival"));
     }
 
     @Test
     void noCoincideSiCambiaElTipoOElIdentificador() {
         EventoJuego evento = new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival");
-        assertFalse(evento.coincideCon(TipoEvento.JEFE_DERROTADO, "estudiante_rival"));
-        assertFalse(evento.coincideCon(TipoEvento.ENEMIGO_DERROTADO, "ayudante_catedra"));
+        assertFalse(evento.verificarCoincidencia(TipoEvento.JEFE_DERROTADO, "estudiante_rival"));
+        assertFalse(evento.verificarCoincidencia(TipoEvento.ENEMIGO_DERROTADO, "ayudante_catedra"));
     }
 
     @Test
     void idNuloCoincideConCualquierEntidadDelMismoTipo() {
         EventoJuego evento = new EventoJuego(TipoEvento.JEFE_DERROTADO, "profesor_programacion");
-        assertTrue(evento.coincideCon(TipoEvento.JEFE_DERROTADO, null));
-        assertFalse(evento.coincideCon(TipoEvento.ENEMIGO_DERROTADO, null));
+        assertTrue(evento.verificarCoincidencia(TipoEvento.JEFE_DERROTADO, null));
+        assertFalse(evento.verificarCoincidencia(TipoEvento.ENEMIGO_DERROTADO, null));
     }
 
     @Test

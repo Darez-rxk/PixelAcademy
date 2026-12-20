@@ -16,6 +16,6 @@ class ReceptorFalso implements ReceptorDeObjeto {
     @Override
     public boolean recibirObjeto(UtilizableEnEscenario objeto) {
         solicitudes++;
-        return confirma && objeto.esCompatibleCon(idElemento);
+        return confirma && objeto.verificarCompatibilidad(idElemento);
     }
 }

@@ -48,14 +48,14 @@ public class Escenario {
     }
 
     /** rfmn1: el jugador no sale de los límites jugables. */
-    public boolean estaDentroDeLimites(Vector2 posicion) {
+    public boolean verificarDentroDeLimites(Vector2 posicion) {
         return posicion != null
                 && posicion.x >= 0 && posicion.x <= ancho
                 && posicion.y >= 0 && posicion.y <= alto;
     }
 
     /** rfmn2: hay un muro, puerta cerrada, barricada u otro elemento sólido en esa posición. */
-    public boolean hayObstaculoSolido(Vector2 posicion) {
+    public boolean verificarObstaculoSolido(Vector2 posicion) {
         for (ElementoEscenario elemento : elementos) {
             if (elemento.bloqueaPaso(posicion)) {
                 return true;
@@ -69,7 +69,7 @@ public class Escenario {
         ElementoEscenario masCercano = null;
         float menorDistancia = Float.MAX_VALUE;
         for (ElementoEscenario elemento : elementos) {
-            if (elemento.estaCercaDe(posicion)) {
+            if (elemento.verificarCercania(posicion)) {
                 float distancia = elemento.distanciaA(posicion);
                 if (distancia < menorDistancia) {
                     menorDistancia = distancia;
@@ -90,7 +90,7 @@ public class Escenario {
         }
         List<Enemigo> enRango = new ArrayList<>();
         for (Enemigo enemigo : enemigos) {
-            if (!enemigo.estaDerrotado() && enemigo.estaEnRango(posicion, alcance)) {
+            if (enemigo.verificarVida() && enemigo.estaEnRango(posicion, alcance)) {
                 enRango.add(enemigo);
             }
         }
@@ -103,7 +103,7 @@ public class Escenario {
      */
     public void reiniciarEnemigos() {
         for (Enemigo enemigo : enemigos) {
-            if (enemigo instanceof Jefe && enemigo.estaDerrotado()) {
+            if (enemigo instanceof Jefe && !enemigo.verificarVida()) {
                 continue;
             }
             enemigo.reiniciar();
@@ -120,7 +120,7 @@ public class Escenario {
     /**
      * rfeic19 y rfeic20: avisa a los elementos colisionables que el jugador intenta
      * pasar de {@code desde} a {@code hasta}. Se llama antes de comprobar
-     * hayObstaculoSolido, para que un objeto desplazable pueda apartarse.
+     * verificarObstaculoSolido, para que un objeto desplazable pueda apartarse.
      */
     public void aplicarColisiones(Personaje personaje, Vector2 desde, Vector2 hasta) {
         if (desde == null || hasta == null) {
@@ -140,7 +140,7 @@ public class Escenario {
     /** rfef13: punto de conexión que el jugador tiene al alcance, o null. */
     public PuntoConexion buscarPuntoConexionCercano(Vector2 posicion) {
         for (PuntoConexion punto : puntosConexion) {
-            if (punto.estaCercaDe(posicion)) {
+            if (punto.verificarCercania(posicion)) {
                 return punto;
             }
         }

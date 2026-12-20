@@ -20,7 +20,7 @@ public final class MisionPrototipo {
 
     /** @return true si este evento la completó. */
     boolean registrarEvento(EventoJuego evento) {
-        if (estaCompleta() || !evento.coincideCon(tipo, idReferencia)) {
+        if (estaCompleta() || !evento.verificarCoincidencia(tipo, idReferencia)) {
             return false;
         }
         progreso++;

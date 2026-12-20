@@ -6,5 +6,5 @@ package pixelacademy.nucleo;
  * sin conocer a quien lo provocó (Juego, SistemaCombate, GestorMisiones).
  */
 public interface ObservadorEventos {
-    void alRecibirEvento(EventoJuego evento);
+    void recibirEvento(EventoJuego evento);
 }

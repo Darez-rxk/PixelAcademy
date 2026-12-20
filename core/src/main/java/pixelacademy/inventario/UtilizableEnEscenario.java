@@ -9,6 +9,6 @@ import pixelacademy.nucleo.*;
 import pixelacademy.personajes.*;
 
 public interface UtilizableEnEscenario {
-    boolean esCompatibleCon(String idElemento);
-    boolean seConsumeAlUsar();
+    boolean verificarCompatibilidad(String idElemento);
+    boolean verificarConsumo();
 }

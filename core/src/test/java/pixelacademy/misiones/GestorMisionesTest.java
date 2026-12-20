@@ -35,7 +35,7 @@ class GestorMisionesTest {
 
     private void derrotar(String id, int veces) {
         for (int i = 0; i < veces; i++) {
-            gestor.alRecibirEvento(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, id));
+            gestor.recibirEvento(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, id));
         }
     }
 
@@ -117,7 +117,7 @@ class GestorMisionesTest {
         sinReceptores.cargarCatalogo(CATALOGO);
         sinReceptores.activarMision("MIS-001");
         for (int i = 0; i < 3; i++) {
-            sinReceptores.alRecibirEvento(Fabrica.rivalDerrotado());
+            sinReceptores.recibirEvento(Fabrica.rivalDerrotado());
         }
         assertEquals(EstadoMision.COMPLETADA, sinReceptores.buscar("MIS-001").estado());
     }
@@ -128,14 +128,14 @@ class GestorMisionesTest {
         derrotar("estudiante_rival", 3);
         assertTrue(gestor.activarMision("MIS-002"));
         derrotar("ayudante_catedra", 2);
-        gestor.alRecibirEvento(new EventoJuego(TipoEvento.OBJETO_OBTENIDO, "bebida_energetica"));
+        gestor.recibirEvento(new EventoJuego(TipoEvento.OBJETO_OBTENIDO, "bebida_energetica"));
         assertEquals(EstadoMision.RECLAMADA, gestor.buscar("MIS-002").estado());
         assertEquals("doble_salto", receptores.get(TipoRecompensa.PODER).recibidas.get(0).getIdReferencia());
         assertEquals("profesor_programacion",
                 receptores.get(TipoRecompensa.HABILITAR_JEFE).recibidas.get(0).getIdReferencia());
 
         assertTrue(gestor.activarMision("MIS-003"));
-        gestor.alRecibirEvento(new EventoJuego(TipoEvento.JEFE_DERROTADO, "profesor_programacion"));
+        gestor.recibirEvento(new EventoJuego(TipoEvento.JEFE_DERROTADO, "profesor_programacion"));
         assertEquals(EstadoMision.RECLAMADA, gestor.buscar("MIS-003").estado());
         assertTrue(gestor.buscarLogro("LOG-002").estaDesbloqueado());
     }
@@ -180,7 +180,7 @@ class GestorMisionesTest {
 
     @Test
     void eventoNuloSeIgnora() {
-        gestor.alRecibirEvento(null);
+        gestor.recibirEvento(null);
         assertTrue(gestor.registroInterno().contains("Error: evento de juego no válido"));
         assertTrue(gestor.tomarNotificaciones().isEmpty());
     }

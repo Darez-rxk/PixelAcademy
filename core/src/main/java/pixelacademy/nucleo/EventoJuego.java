@@ -36,7 +36,7 @@ public final class EventoJuego {
      * Contrato v4: idReferencia null coincide con cualquier entidad de ese tipo
      * (SistemaCombate escucha PERSONAJE_DERROTADO; logros acumulativos, rfmp7).
      */
-    public boolean coincideCon(TipoEvento tipo, String idReferencia) {
+    public boolean verificarCoincidencia(TipoEvento tipo, String idReferencia) {
         return this.tipo == tipo && (idReferencia == null || this.idReferencia.equals(idReferencia));
     }
 

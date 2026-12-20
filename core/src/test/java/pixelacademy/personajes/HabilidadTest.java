@@ -22,7 +22,7 @@ class HabilidadTest {
         Habilidad doble = new DobleSalto();
         assertTrue(doble.ejecutar(personaje));
         assertEquals(16, personaje.getManaActual());
-        assertFalse(doble.estaDisponible());
+        assertFalse(doble.verificarDisponibilidad());
         assertFalse(doble.ejecutar(personaje), "Habilidad en recarga");
         assertEquals(16, personaje.getManaActual());
     }
@@ -32,9 +32,9 @@ class HabilidadTest {
         Habilidad carrera = new CarreraVeloz();
         carrera.ejecutar(personaje);
         carrera.actualizarRecarga(4.9f);
-        assertFalse(carrera.estaDisponible());
+        assertFalse(carrera.verificarDisponibilidad());
         carrera.actualizarRecarga(0.1f);
-        assertTrue(carrera.estaDisponible());
+        assertTrue(carrera.verificarDisponibilidad());
     }
 
     @Test
@@ -43,7 +43,7 @@ class HabilidadTest {
         Habilidad carrera = new CarreraVeloz();
         assertFalse(carrera.ejecutar(personaje), "Maná insuficiente para ejecutar la habilidad");
         assertEquals(5, personaje.getManaActual());
-        assertTrue(carrera.estaDisponible());
+        assertTrue(carrera.verificarDisponibilidad());
         assertFalse(personaje.estaInvulnerable(), "no se aplicó el efecto");
     }
 
@@ -62,8 +62,8 @@ class HabilidadTest {
         Habilidad regeneracion = new RegeneracionMana();
         regeneracion.ejecutar(personaje);
         regeneracion.actualizarRecarga(14.9f);
-        assertFalse(regeneracion.estaDisponible());
+        assertFalse(regeneracion.verificarDisponibilidad());
         regeneracion.actualizarRecarga(0.1f);
-        assertTrue(regeneracion.estaDisponible());
+        assertTrue(regeneracion.verificarDisponibilidad());
     }
 }

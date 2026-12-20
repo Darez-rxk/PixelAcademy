@@ -24,10 +24,10 @@ import pixelacademy.nucleo.TipoEvento;
  * Decisiones de diseño:
  * - Hereda de Combatiente (punto 1): la salud, el ataque, la defensa y la posición son de
  *   Combatiente; Personaje solo agrega maná, invulnerabilidad, movimiento y habilidades.
- * - Personajes es el único que declara la derrota (RN-04, RN-24): alSerDerrotado publica
+ * - Personajes es el único que declara la derrota (RN-04, RN-24): derrotar publica
  *   PERSONAJE_DERROTADO en el bus una sola vez.
  * - Delegación (SRP): las habilidades las gestiona GestorHabilidades, los topes y la
- *   experiencia EvolucionPersonaje, y el arma el Inventario (punto 2).
+ *   experiencia Evolucion, y el arma el Inventario (punto 2).
  * - Pedir acciones, no datos: Inventario no lee la salud; llama a recuperar o
  *   aplicarEvolucion y Personaje responde true o false.
  */
@@ -43,30 +43,28 @@ public class Personaje extends Combatiente {
     static final float ALCANCE_SIN_ARMA = 48f;
     /** RN-25: ventana de invulnerabilidad tras un impacto válido. */
     static final float INVULNERABILIDAD_TRAS_IMPACTO = 0.60f;
-    /** PROVISIONAL (no está en el ERS): velocidad de desplazamiento en píxeles por segundo. */
-    static final float VELOCIDAD_BASE = 150f;
-    /** PROVISIONAL (no está en el ERS): segundos que dura un salto. */
-    static final float DURACION_SALTO = 0.5f;
+    /** Valores provisionales del movimiento; viven en MovimientoPersonaje. */
+    static final float VELOCIDAD_BASE = MovimientoPersonaje.VELOCIDAD_BASE;
+    static final float DURACION_SALTO = MovimientoPersonaje.FUERZA_SALTO;
 
     private final String nombre;
-    private int manaActual;
-    private int manaMaximo;
+    private final AtributoVital mana;                       // diagrama final 1.0: maná como AtributoVital
     private float tiempoInvulnerable;
     private Apariencia apariencia;                          // composición 1 a 1
     private final GestorHabilidades gestorHabilidades;      // composición 1 a 1
     private final Inventario inventario;                    // composición 1 a 1
-    private final EvolucionPersonaje evolucionPersonaje;    // composición 1 a 1
+    private final Evolucion evolucion;    // composición 1 a 1
+    private final MovimientoPersonaje movimiento;           // composición 1 a 1
     private final BusEventos busEventos;
 
-    // Estado interno de movimiento y de efectos sostenidos de habilidades.
-    private float tiempoEnAire;
+    // Estado interno de los efectos sostenidos de habilidades.
     private float tiempoCarrera;
-    private float multiplicadorVelocidad = 1f;
     private float tiempoRegeneracion;
     private float regeneracionTranscurrida;
     private int manaPorSegundoRegeneracion;
     private int manaRegenerado;
     private boolean derrotaNotificada;
+    private final Vector2 ultimoPuntoInicio = new Vector2();
 
     /**
      * rfcp1, rfcp4 (contrato v4). El nombre ya llega validado por Juego.validarNombre
@@ -75,6 +73,16 @@ public class Personaje extends Combatiente {
      */
     public Personaje(String nombre, Apariencia apariencia, BusEventos busEventos, CatalogoObjetos catalogo) {
         this(crearInventario(catalogo, busEventos), nombre, apariencia, busEventos);
+    }
+
+    /**
+     * Diagrama final 1.0: crearPersonaje(nombre, apariencia). En Java el constructor se llama
+     * como la clase, así que es un método de fábrica estático; además pide el bus y el
+     * catálogo, que el constructor necesita (contrato v4).
+     */
+    public static Personaje crearPersonaje(String nombre, Apariencia apariencia, BusEventos busEventos,
+                                           CatalogoObjetos catalogo) {
+        return new Personaje(nombre, apariencia, busEventos, catalogo);
     }
 
     /**
@@ -97,7 +105,9 @@ public class Personaje extends Combatiente {
         this.busEventos = busEventos;
         this.inventario = inventario;
         this.gestorHabilidades = new GestorHabilidades(busEventos);
-        this.evolucionPersonaje = new EvolucionPersonaje();
+        this.evolucion = new Evolucion();
+        this.mana = new AtributoVital(TipoAtributo.MANA, MANA_BASE);
+        this.movimiento = new MovimientoPersonaje();
         inicializarAtributosBase();
     }
 
@@ -106,8 +116,7 @@ public class Personaje extends Combatiente {
      * aquí se fijan el maná (20/20) y el estado interno, con las acciones habilitadas.
      */
     private void inicializarAtributosBase() {
-        manaMaximo = MANA_BASE;
-        manaActual = MANA_BASE;
+        mana.restablecer();
         tiempoInvulnerable = 0f;
         cancelarEfectos();
         derrotaNotificada = false;
@@ -125,19 +134,20 @@ public class Personaje extends Combatiente {
      * Durante la invulnerabilidad (RN-25) o si ya está derrotado, el daño se ignora.
      */
     @Override
-    public void recibirDanio(int danio) {
-        if (danio <= 0 || estaDerrotado() || tiempoInvulnerable > 0f) {
-            return;
+    public int recibirDanio(int danio) {
+        if (danio <= 0 || !verificarVida() || tiempoInvulnerable > 0f) {
+            return 0;
         }
-        super.recibirDanio(danio);
-        if (!estaDerrotado()) {
+        int aplicado = super.recibirDanio(danio);
+        if (verificarVida()) {
             tiempoInvulnerable = INVULNERABILIDAD_TRAS_IMPACTO;
         }
+        return aplicado;
     }
 
     /** rfa7, rfa8, CU-PER-008: deshabilita acciones y notifica la derrota una sola vez. */
     @Override
-    protected void alSerDerrotado() {
+    protected void derrotar() {
         if (derrotaNotificada) {
             return;
         }
@@ -158,52 +168,41 @@ public class Personaje extends Combatiente {
      * rfa6 y rfa10 (CU-PER-006, CU-PER-010): recupera sin superar el máximo.
      * Devuelve true solo si el efecto se aplicó, para que Inventario descuente el consumible.
      */
-    public boolean recuperar(AtributoVital atributo, int cantidad) {
+    public boolean recuperar(TipoAtributo atributo, int cantidad) {
         if (atributo == null || cantidad <= 0 || !puedeActuar()) {
             return false;
         }
-        if (atributo == AtributoVital.SALUD) {
-            return curar(cantidad);
+        if (atributo == TipoAtributo.SALUD) {
+            return curar(cantidad) > 0;
         }
         return recuperarMana(cantidad);
     }
 
     /**
      * rfep16, rfep17, rfep19 (CU-PER-015 a CU-PER-017): mejora permanente del máximo si
-     * EvolucionPersonaje la autoriza según el tope. false = Inventario no descuenta.
+     * Evolucion la autoriza según el tope (la salud es el AtributoVital de Combatiente y el
+     * maná el de Personaje). false = Inventario no descuenta.
      */
-    public boolean aplicarEvolucion(AtributoVital atributo, int cantidad) {
+    public boolean aplicarEvolucion(TipoAtributo atributo, int cantidad) {
         if (atributo == null || cantidad <= 0 || !puedeActuar()) {
             return false;
         }
-        if (atributo == AtributoVital.SALUD) {
-            int nuevoMaximo = getSaludMaxima() + cantidad;
-            if (!evolucionPersonaje.autorizarMejora(AtributoVital.SALUD, nuevoMaximo)) {
-                return false;
-            }
-            ampliarSaludMaxima(cantidad);
-            return true;
-        }
-        int nuevoMaximo = manaMaximo + cantidad;
-        if (!evolucionPersonaje.autorizarMejora(AtributoVital.MANA, nuevoMaximo)) {
-            return false;
-        }
-        manaMaximo = nuevoMaximo;
-        return true;
+        AtributoVital elegido = atributo == TipoAtributo.SALUD ? obtenerSalud() : mana;
+        return evolucion.aplicarEvolucion(elegido, cantidad);
     }
 
     /** rfh15, CU-PER-014: descuenta solo si las acciones están habilitadas y alcanza el maná. */
     public boolean consumirMana(int costo) {
-        if (costo < 0 || !puedeActuar() || manaActual < costo) {
+        if (!puedeActuar() || !mana.verificarSuficiente(costo)) {
             return false;
         }
-        manaActual -= costo;
+        mana.consumir(costo);
         return true;
     }
 
     /** rfa7: las acciones están habilitadas mientras el personaje no esté derrotado. */
     public boolean puedeActuar() {
-        return !estaDerrotado();
+        return verificarVida();
     }
 
     /**
@@ -212,14 +211,23 @@ public class Personaje extends Combatiente {
      * mejoras, experiencia, habilidades e inventario. Si no está derrotado, no cambia nada.
      */
     public void reaparecer(Vector2 puntoInicio) {
-        if (!estaDerrotado() || puntoInicio == null) {
+        if (verificarVida() || puntoInicio == null) {
             return;
         }
+        ultimoPuntoInicio.set(puntoInicio);
         restablecer(puntoInicio);
-        manaActual = manaMaximo;
+        mana.restablecer();
         tiempoInvulnerable = 0f;
         cancelarEfectos();
         derrotaNotificada = false;
+    }
+
+    /**
+     * Diagrama final 1.0: reaparecer() sin parámetro. Usa el último punto de inicio con el
+     * que reapareció (al principio, donde se creó). Nivel sigue usando reaparecer(punto).
+     */
+    public void reaparecer() {
+        reaparecer(new Vector2(ultimoPuntoInicio));
     }
 
     /** rfh14: el jugador activa la habilidad de la ranura 1, 2 o 3. */
@@ -248,8 +256,7 @@ public class Personaje extends Combatiente {
         if (direccion == null || delta <= 0f || !puedeActuar()) {
             return actual;
         }
-        float distancia = VELOCIDAD_BASE * multiplicadorVelocidad * delta;
-        return actual.add(direccion.sentidoX() * distancia, direccion.sentidoY() * distancia);
+        return actual.add(movimiento.mover(direccion, delta));
     }
 
     /**
@@ -266,8 +273,8 @@ public class Personaje extends Combatiente {
 
     /** Barra espaciadora: salta si está en el suelo. El salto adicional lo da DobleSalto. */
     public void saltar() {
-        if (puedeActuar() && !estaEnElAire()) {
-            tiempoEnAire = DURACION_SALTO;
+        if (puedeActuar()) {
+            movimiento.saltar();
         }
     }
 
@@ -289,7 +296,7 @@ public class Personaje extends Combatiente {
             return;
         }
         tiempoInvulnerable = Habilidad.descontar(tiempoInvulnerable, delta);
-        tiempoEnAire = Habilidad.descontar(tiempoEnAire, delta);
+        movimiento.actualizar(delta);
         actualizarCarrera(delta);
         actualizarRegeneracion(delta);
         gestorHabilidades.actualizarRecargas(delta);
@@ -304,7 +311,7 @@ public class Personaje extends Combatiente {
 
     /** Punto 9: registra sus receptores EXPERIENCIA, PODER y OBJETO en Misiones. */
     public void registrarReceptores(GestorMisiones gestorMisiones) {
-        gestorMisiones.registrarReceptor(TipoRecompensa.EXPERIENCIA, evolucionPersonaje);
+        gestorMisiones.registrarReceptor(TipoRecompensa.EXPERIENCIA, evolucion);
         gestorMisiones.registrarReceptor(TipoRecompensa.PODER, gestorHabilidades);
         gestorMisiones.registrarReceptor(TipoRecompensa.OBJETO, inventario);
     }
@@ -383,27 +390,28 @@ public class Personaje extends Combatiente {
     }
 
     public int getManaActual() {
-        return manaActual;
+        return mana.obtenerValorActual();
     }
 
     public int getManaMaximo() {
-        return manaMaximo;
+        return mana.obtenerValorMaximo();
     }
 
     public boolean estaEnElAire() {
-        return tiempoEnAire > 0f;
+        return movimiento.verificarEnElAire();
     }
 
     // ---------- Efectos que piden las habilidades (solo dentro del paquete) ----------
 
-    /** DobleSalto: un salto adicional estando en el aire; en el suelo es un salto normal. */
+    /** DobleSalto: 2 saltos hasta aterrizar y salta ya (en el aire es el salto adicional). */
     void saltarEnElAire() {
-        tiempoEnAire = DURACION_SALTO;
+        movimiento.habilitarSaltoAdicional();
+        movimiento.saltar();
     }
 
     /** CarreraVeloz: multiplica la velocidad y da invulnerabilidad breve (RN-29). */
     void acelerar(float multiplicador, float duracion, float invulnerabilidad) {
-        multiplicadorVelocidad = multiplicador;
+        movimiento.modificarVelocidad(multiplicador);
         tiempoCarrera = duracion;
         tiempoInvulnerable = Math.max(tiempoInvulnerable, invulnerabilidad);
     }
@@ -428,12 +436,9 @@ public class Personaje extends Combatiente {
         return nombre.toLowerCase(Locale.ROOT);
     }
 
+    /** rfa10: true solo si se recuperó algo (con el maná lleno, AtributoVital devuelve 0). */
     private boolean recuperarMana(int cantidad) {
-        if (manaActual >= manaMaximo) {
-            return false;
-        }
-        manaActual = Math.min(manaMaximo, manaActual + cantidad);
-        return true;
+        return mana.recuperar(cantidad) > 0;
     }
 
     private void actualizarCarrera(float delta) {
@@ -442,7 +447,7 @@ public class Personaje extends Combatiente {
         }
         tiempoCarrera = Habilidad.descontar(tiempoCarrera, delta);
         if (tiempoCarrera == 0f) {
-            multiplicadorVelocidad = 1f;
+            movimiento.modificarVelocidad(1f);
         }
     }
 
@@ -462,15 +467,14 @@ public class Personaje extends Combatiente {
         if (puntos > 0) {
             manaRegenerado = objetivo;
             if (puedeActuar()) {
-                manaActual = Math.min(manaMaximo, manaActual + puntos);
+                mana.recuperar(puntos);
             }
         }
     }
 
     private void cancelarEfectos() {
-        tiempoEnAire = 0f;
+        movimiento.reiniciar();
         tiempoCarrera = 0f;
-        multiplicadorVelocidad = 1f;
         tiempoRegeneracion = 0f;
         manaRegenerado = 0;
     }

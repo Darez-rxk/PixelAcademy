@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.regex.Pattern;
 
-import pixelacademy.personajes.AtributoVital;
+import pixelacademy.personajes.TipoAtributo;
 
 /**
  * Catálogo de objetos (Anexo C.2). Es la única fábrica de objetos: centraliza
@@ -58,7 +58,7 @@ public class CatalogoObjetos {
         return construir(id, definicion);
     }
 
-    public boolean existe(String id) {
+    public boolean verificarExistencia(String id) {
         return id != null && definiciones.containsKey(id);
     }
 
@@ -91,9 +91,9 @@ public class CatalogoObjetos {
             String funcion = c[2];
             return switch (tipo) {
                 case "CONSUMIBLE" -> new Consumible(id, nombre, funcion,
-                        AtributoVital.valueOf(c[3]), Integer.parseInt(c[4]));
+                        TipoAtributo.valueOf(c[3]), Integer.parseInt(c[4]));
                 case "CONSUMIBLE_EVOLUCION" -> new ConsumibleEvolucion(id, nombre, funcion,
-                        AtributoVital.valueOf(c[3]), Integer.parseInt(c[4]));
+                        TipoAtributo.valueOf(c[3]), Integer.parseInt(c[4]));
                 case "ARMA" -> new Arma(id, nombre, funcion,
                         Integer.parseInt(c[3]), Float.parseFloat(c[4]), Float.parseFloat(c[5]));
                 case "HERRAMIENTA" -> new Herramienta(id, nombre, funcion, c[3]);

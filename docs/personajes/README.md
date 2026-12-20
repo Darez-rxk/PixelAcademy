@@ -1,6 +1,6 @@
 # Módulo 1 · Personajes (`pixelacademy.personajes`)
 
-Basado en el ERS v1.4 y en `contrato_integracion_v3.md`. Diagrama del módulo: [`diagrama_personajes.puml`](diagrama_personajes.puml) (PlantUML). Código en `core/src/main/java/pixelacademy/personajes/`.
+Basado en el ERS v1.4, el contrato v5 y el diagrama final 1.0 (historial en `docs/integracion/HISTORIAL_v5.md`). Diagrama del módulo: [`diagrama_personajes.puml`](diagrama_personajes.puml) (PlantUML). Código en `core/src/main/java/pixelacademy/personajes/`.
 
 ## 1. Revisión de las clases contra el ERS
 

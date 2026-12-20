@@ -15,13 +15,13 @@ class HabilidadEnemigoTest {
     @Test
     void recargaBloqueaHastaCumplirElIntervalo_rfhc12() {
         HabilidadEnemigo h = new HabilidadEnemigo("h", 1f, 50f, 1.5f);
-        assertTrue(h.estaDisponible());
+        assertTrue(h.verificarRecarga());
         h.activar();
-        assertFalse(h.estaDisponible());
+        assertFalse(h.verificarRecarga());
         h.actualizarRecarga(1.0f);
-        assertFalse(h.estaDisponible());
+        assertFalse(h.verificarRecarga());
         h.actualizarRecarga(0.5f);
-        assertTrue(h.estaDisponible());
+        assertTrue(h.verificarRecarga());
     }
 
     @Test
@@ -30,9 +30,9 @@ class HabilidadEnemigoTest {
         h.reducirRecarga(0.25f);
         h.activar();
         h.actualizarRecarga(2.99f);
-        assertFalse(h.estaDisponible());
+        assertFalse(h.verificarRecarga());
         h.actualizarRecarga(0.01f);
-        assertTrue(h.estaDisponible(), "4,0 s × 0,75 = 3,0 s");
+        assertTrue(h.verificarRecarga(), "4,0 s × 0,75 = 3,0 s");
     }
 
     @Test
@@ -41,10 +41,10 @@ class HabilidadEnemigoTest {
         h.reducirRecarga(0.25f);
         h.activar();
         h.restablecer();
-        assertTrue(h.estaDisponible());
+        assertTrue(h.verificarRecarga());
         h.activar();
         h.actualizarRecarga(3.5f);
-        assertFalse(h.estaDisponible(), "vuelve a 4,0 s");
+        assertFalse(h.verificarRecarga(), "vuelve a 4,0 s");
     }
 
     @Test

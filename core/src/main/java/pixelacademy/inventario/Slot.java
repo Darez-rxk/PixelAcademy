@@ -2,30 +2,30 @@ package pixelacademy.inventario;
 
 /**
  * Un espacio de la barra de inventario: un objeto y su cantidad.
- * La regla de apilamiento la decide el objeto (puedeApilarseCon), no el Slot.
+ * La regla de apilamiento la decide el objeto (verificarApilamiento), no el Slot.
  */
 public class Slot {
     private int cantidad;
     private Objeto objeto;
 
-    public boolean estaVacio() {
+    public boolean verificarVacio() {
         return objeto == null;
     }
 
-    public boolean puedeApilar(Objeto objeto) {
-        return !estaVacio() && this.objeto.puedeApilarseCon(objeto, cantidad);
+    public boolean verificarApilamiento(Objeto objeto) {
+        return !verificarVacio() && this.objeto.verificarApilamiento(objeto, cantidad);
     }
 
     public boolean agregar(Objeto objeto) {
         if (objeto == null) {
             return false;
         }
-        if (estaVacio()) {
+        if (verificarVacio()) {
             this.objeto = objeto;
             this.cantidad = 1;
             return true;
         }
-        if (puedeApilar(objeto)) {
+        if (verificarApilamiento(objeto)) {
             cantidad++;
             return true;
         }
@@ -34,7 +34,7 @@ public class Slot {
 
     /** Descuenta una unidad y libera el espacio al llegar a cero (rfuo12). */
     public void quitarUnidad() {
-        if (estaVacio()) {
+        if (verificarVacio()) {
             return;
         }
         cantidad--;
@@ -68,7 +68,7 @@ public class Slot {
     }
 
     void mostrarEn(VistaInventario vista, int indice, boolean seleccionado, boolean equipado) {
-        if (estaVacio()) {
+        if (verificarVacio()) {
             vista.mostrarEspacioVacio(indice);
         } else {
             objeto.mostrarEnEspacio(vista, indice, cantidad, seleccionado, equipado);

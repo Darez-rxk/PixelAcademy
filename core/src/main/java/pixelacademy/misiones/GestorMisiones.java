@@ -62,16 +62,16 @@ public class GestorMisiones implements ObservadorEventos {
 
     /** rfmp3 y rfmp7: el bus llama a este método con cada evento del juego. */
     @Override
-    public void alRecibirEvento(EventoJuego evento) {
+    public void recibirEvento(EventoJuego evento) {
         if (evento == null) {
             registrar("Error: evento de juego no válido");
             return;
         }
         List<Mision> completadas = new ArrayList<>();
         for (Mision mision : misiones) {
-            boolean estabaCompleta = mision.estaCompleta();
+            boolean estabaCompleta = mision.verificarCompletitud();
             mision.registrarEvento(evento);
-            if (!estabaCompleta && mision.estaCompleta()) {
+            if (!estabaCompleta && mision.verificarCompletitud()) {
                 notificar("¡Misión completada: " + mision.titulo() + "!");
                 completadas.add(mision);
             }

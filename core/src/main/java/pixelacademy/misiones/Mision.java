@@ -34,13 +34,13 @@ public class Mision {
     }
 
     /** RN-17: se activa si está Disponible o si todos sus prerrequisitos ya están Completados o Reclamados. */
-    public boolean puedeActivarse() {
+    public boolean verificarActivacion() {
         return estado == EstadoMision.DISPONIBLE
                 || (estado == EstadoMision.BLOQUEADA && prerrequisitosCumplidos());
     }
 
     public boolean activar() {
-        if (!puedeActivarse()) {
+        if (!verificarActivacion()) {
             return false;
         }
         estado = EstadoMision.ACTIVA;
@@ -55,14 +55,14 @@ public class Mision {
         for (Objetivo objetivo : objetivos) {
             objetivo.registrarAvance(evento);
         }
-        if (objetivos.stream().allMatch(Objetivo::estaCumplido)) {
+        if (objetivos.stream().allMatch(Objetivo::verificarCumplimiento)) {
             estado = EstadoMision.COMPLETADA;
             fechaCumplimiento = LocalDateTime.now();
         }
     }
 
     /** Completada o Reclamada: cuenta para prerrequisitos y para el progreso. */
-    public boolean estaCompleta() {
+    public boolean verificarCompletitud() {
         return estado == EstadoMision.COMPLETADA || estado == EstadoMision.RECLAMADA;
     }
 
@@ -179,6 +179,6 @@ public class Mision {
     }
 
     private boolean prerrequisitosCumplidos() {
-        return prerrequisitos.stream().allMatch(Mision::estaCompleta);
+        return prerrequisitos.stream().allMatch(Mision::verificarCompletitud);
     }
 }

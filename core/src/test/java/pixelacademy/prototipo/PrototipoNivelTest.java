@@ -53,7 +53,7 @@ class PrototipoNivelTest {
         caminar(Direccion.DERECHA, 2.2f);         // junto al casillero
         nivel.ejecutar(AccionJugador.INTERACTUAR);
         assertTrue(nivel.casilleroAbierto(), nivel.mensaje());
-        assertTrue(eventos.stream().anyMatch(e -> e.coincideCon(TipoEvento.OBJETO_OBTENIDO, "herramienta_laboratorio")));
+        assertTrue(eventos.stream().anyMatch(e -> e.verificarCoincidencia(TipoEvento.OBJETO_OBTENIDO, "herramienta_laboratorio")));
         assertEquals("herramienta_laboratorio", nivel.objetoEn(0));
 
         nivel.ejecutar(AccionJugador.INTERACTUAR);

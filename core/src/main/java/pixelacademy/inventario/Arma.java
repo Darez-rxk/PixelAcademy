@@ -2,7 +2,7 @@ package pixelacademy.inventario;
 
 /**
  * Arma equipable (Anexo C.3). Inventario entrega los datos como acciones
- * (calcularAtaque, estaEnAlcance, calcularRecarga); Combate calcula el daño (RN-22).
+ * (calcularAtaque, verificarAlcance, calcularRecarga); Combate calcula el daño (RN-22).
  */
 public class Arma extends Objeto implements Equipable {
     private final int bonoAtaque;
@@ -24,7 +24,7 @@ public class Arma extends Objeto implements Equipable {
     }
 
     @Override
-    public boolean estaEnAlcance(float distancia) {
+    public boolean verificarAlcance(float distancia) {
         return distancia >= 0f && distancia <= alcance;
     }
 

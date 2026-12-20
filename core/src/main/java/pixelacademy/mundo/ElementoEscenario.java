@@ -49,7 +49,7 @@ public abstract class ElementoEscenario {
     }
 
     /** Indica si el jugador está lo bastante cerca para interactuar con el elemento. */
-    public boolean estaCercaDe(Vector2 posicion) {
+    public boolean verificarCercania(Vector2 posicion) {
         return posicion != null && distanciaA(posicion) <= RADIO_INTERACCION;
     }
 

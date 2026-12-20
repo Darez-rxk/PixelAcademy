@@ -1,6 +1,6 @@
 package pixelacademy.inventario;
 
-import pixelacademy.personajes.AtributoVital;
+import pixelacademy.personajes.TipoAtributo;
 import pixelacademy.personajes.Personaje;
 
 /**
@@ -10,11 +10,11 @@ import pixelacademy.personajes.Personaje;
 public class Consumible extends Objeto implements AplicableAPersonaje {
     private static final int MAXIMO_POR_ESPACIO = 10;   // Anexo C.1, RN-34
 
-    private final AtributoVital atributo;
+    private final TipoAtributo atributo;
     private final int cantidad;   // puntos del efecto, no unidades apiladas
 
     Consumible(String id, String nombre, String descripcion,
-               AtributoVital atributo, int cantidad) {
+               TipoAtributo atributo, int cantidad) {
         super(id, nombre, descripcion, false);
         this.atributo = atributo;
         this.cantidad = cantidad;
@@ -27,7 +27,7 @@ public class Consumible extends Objeto implements AplicableAPersonaje {
 
     /** Mismo identificador y menos de 10 unidades en el espacio (RN-34). */
     @Override
-    public boolean puedeApilarseCon(Objeto otro, int cantidadActual) {
+    public boolean verificarApilamiento(Objeto otro, int cantidadActual) {
         return tieneMismoIdQue(otro) && cantidadActual < MAXIMO_POR_ESPACIO;
     }
 
@@ -36,7 +36,7 @@ public class Consumible extends Objeto implements AplicableAPersonaje {
         return "Consumible";
     }
 
-    AtributoVital atributo() {
+    TipoAtributo atributo() {
         return atributo;
     }
 

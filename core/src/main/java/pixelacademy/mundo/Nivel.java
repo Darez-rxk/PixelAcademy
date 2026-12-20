@@ -53,7 +53,7 @@ public class Nivel implements ReceptorRecompensa {
     }
 
     /** rfmn3 y rfmn7. */
-    public boolean puedeIniciarse() {
+    public boolean verificarIngreso() {
         if (estado == EstadoNivel.BLOQUEADO) {
             ultimoMensaje = NIVEL_BLOQUEADO;
             return false;
@@ -64,7 +64,7 @@ public class Nivel implements ReceptorRecompensa {
 
     /** rfmn5, RN-31: hay victoria cuando el jefe final del nivel está derrotado. */
     public boolean evaluarVictoria() {
-        return jefeFinal != null && jefeFinal.estaDerrotado();
+        return jefeFinal != null && !jefeFinal.verificarVida();
     }
 
     /** rfmn9: solo tras una victoria; si ya estaba completado se mantiene. */
@@ -101,7 +101,7 @@ public class Nivel implements ReceptorRecompensa {
         }
         ultimoMensaje = "";
         escenarioActual = escenarios.get(0);
-        if (personaje.estaDerrotado()) {
+        if (!personaje.verificarVida()) {
             personaje.reaparecer(new Vector2(puntoInicio));
         } else {
             personaje.ubicarEn(new Vector2(puntoInicio));

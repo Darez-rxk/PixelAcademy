@@ -39,7 +39,7 @@ public class Puerta extends ElementoEscenario implements Interactuable, Receptor
         if (abierta || !conCerradura || objeto == null) {
             return false;
         }
-        if (!objeto.esCompatibleCon(getId())) {
+        if (!objeto.verificarCompatibilidad(getId())) {
             mostrarMensaje(MENSAJE_BLOQUEADA);
             return false;
         }

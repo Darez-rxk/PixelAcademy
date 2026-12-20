@@ -34,10 +34,13 @@ final class DoblesModulos {
             this.desbloqueado = desbloqueado;
         }
 
-        @Override public boolean puedeIniciarse() { return desbloqueado; }
+        @Override public boolean verificarIngreso() { return desbloqueado; }
         @Override public void desbloquear() { desbloqueado = true; }
         @Override public boolean evaluarVictoria() { return victoria; }
         @Override public void completar() { vecesCompletado++; }
+        @Override public pixelacademy.mundo.EstadoNivel getEstado() {
+            return vecesCompletado > 0 ? pixelacademy.mundo.EstadoNivel.COMPLETADO : pixelacademy.mundo.EstadoNivel.DESBLOQUEADO;
+        }
         @Override public void reiniciar() { vecesReiniciado++; }
         @Override public void reubicar(Personaje personaje) { vecesReubicado++; }
     }
@@ -66,7 +69,7 @@ final class DoblesModulos {
         final List<EventoJuego> eventos = new ArrayList<>();
 
         @Override public void registrarReceptor(TipoRecompensa tipo, ReceptorRecompensa receptor) { receptores.put(tipo, receptor); }
-        @Override public void alRecibirEvento(EventoJuego evento) { eventos.add(evento); }
+        @Override public void recibirEvento(EventoJuego evento) { eventos.add(evento); }
     }
 
     static class SistemaCombateDoble extends SistemaCombate {
@@ -76,6 +79,6 @@ final class DoblesModulos {
             super(List.of());
         }
 
-        @Override public void alRecibirEvento(EventoJuego evento) { eventos.add(evento); }
+        @Override public void recibirEvento(EventoJuego evento) { eventos.add(evento); }
     }
 }

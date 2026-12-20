@@ -14,7 +14,7 @@ class NivelFalso extends Nivel {
     }
 
     @Override
-    public boolean puedeIniciarse() {
+    public boolean verificarIngreso() {
         return desbloqueado;
     }
 

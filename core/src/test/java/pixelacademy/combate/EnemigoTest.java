@@ -93,14 +93,14 @@ class EnemigoTest {
         enemigo.recibirDanio(100);
         enemigo.recibirDanio(100);
         enemigo.recibirAtaque(100);
-        assertTrue(enemigo.estaDerrotado());
+        assertFalse(enemigo.verificarVida());
         assertEquals(1, bus.publicados.size());
     }
 
     @Test
     void elEventoEsEnemigoDerrotadoConElIdDeCatalogo_punto8() {
         enemigo.recibirDanio(100);
-        assertTrue(bus.publicados.get(0).coincideCon(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival"));
+        assertTrue(bus.publicados.get(0).verificarCoincidencia(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival"));
     }
 
     @Test
@@ -167,7 +167,7 @@ class EnemigoTest {
         enemigo.actualizarComportamiento(1.0f, jugador);
         enemigo.recibirDanio(100);
         enemigo.reiniciar();
-        assertFalse(enemigo.estaDerrotado());
+        assertTrue(enemigo.verificarVida());
         assertEquals(40, enemigo.getSaludActual());
         assertEquals(new Vector2(0, 0), enemigo.getPosicion());
         assertEquals(EstadoEnemigo.PATRULLANDO, enemigo.getEstadoIA());

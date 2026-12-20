@@ -20,7 +20,7 @@ class ObjetivoYLogroTest {
         assertEquals("Derrota rivales: 0/2", objetivo.describirAvance());
         objetivo.registrarAvance(Fabrica.rivalDerrotado());
         assertEquals("Derrota rivales: 1/2", objetivo.describirAvance());
-        assertFalse(objetivo.estaCumplido());
+        assertFalse(objetivo.verificarCumplimiento());
     }
 
     @Test
@@ -28,7 +28,7 @@ class ObjetivoYLogroTest {
         Objetivo objetivo = new Objetivo("Derrota rivales", TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival", 1);
         objetivo.registrarAvance(Fabrica.rivalDerrotado());
         objetivo.registrarAvance(Fabrica.rivalDerrotado());
-        assertTrue(objetivo.estaCumplido());
+        assertTrue(objetivo.verificarCumplimiento());
         assertEquals("Derrota rivales: 1/1", objetivo.describirAvance());
     }
 

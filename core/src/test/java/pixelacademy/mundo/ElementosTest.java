@@ -33,8 +33,8 @@ class ElementosTest {
         @Test
         void detectaCercaniaPorElBorde() {
             Muro muro = new Muro("muro", v(100, 100), 50, 20);
-            assertTrue(muro.estaCercaDe(v(170, 110)));    // 20 px del borde
-            assertFalse(muro.estaCercaDe(v(200, 110)));   // 50 px del borde
+            assertTrue(muro.verificarCercania(v(170, 110)));    // 20 px del borde
+            assertFalse(muro.verificarCercania(v(200, 110)));   // 50 px del borde
         }
 
         @Test

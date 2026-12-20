@@ -50,7 +50,7 @@ public class Inventario implements ReceptorRecompensa {
 
     /** rfgi2: selecciona sin equipar ni usar; una posición vacía deja sin selección. */
     public void seleccionarSlot(int indice) {
-        indiceSeleccionado = esIndiceValido(indice) && !slots[indice].estaVacio() ? indice : SIN_SELECCION;
+        indiceSeleccionado = esIndiceValido(indice) && !slots[indice].verificarVacio() ? indice : SIN_SELECCION;
     }
 
     /** rfgi4, RN-38: descarta todas las unidades del espacio si no es esencial ni está equipado. */
@@ -59,7 +59,7 @@ public class Inventario implements ReceptorRecompensa {
         if (slot == null) {
             return false;
         }
-        if (!slot.contenido().puedeDescartarse() || slot.contiene(armaEquipada)) {
+        if (!slot.contenido().verificarDescarte() || slot.contiene(armaEquipada)) {
             mensajePendiente = MENSAJE_NO_DESCARTABLE;
             return false;
         }
@@ -101,12 +101,12 @@ public class Inventario implements ReceptorRecompensa {
         }
         List<Objeto> objetos = new ArrayList<>();
         for (String id : idsObjetos) {
-            if (!catalogoObjetos.existe(id)) {
+            if (!catalogoObjetos.verificarExistencia(id)) {
                 return false;
             }
             objetos.add(catalogoObjetos.crearObjeto(id));
         }
-        if (!hayCapacidad(objetos)) {
+        if (!verificarCapacidad(objetos)) {
             mensajePendiente = MENSAJE_LLENO;   // rfao6, RN-13: se rechaza la entrega completa
             return false;
         }
@@ -115,13 +115,13 @@ public class Inventario implements ReceptorRecompensa {
         }
         entregasRegistradas.add(idEntrega);
         for (Objeto objeto : objetos) {
-            busEventos.publicar(new EventoJuego(TipoEvento.OBJETO_OBTENIDO, objeto.id()));
+            busEventos.publicar(new EventoJuego(TipoEvento.OBJETO_OBTENIDO, objeto.obtenerId()));
         }
         return true;
     }
 
     /** Simula la entrega sobre una copia de los espacios: el inventario real no cambia. */
-    private boolean hayCapacidad(List<Objeto> objetos) {
+    private boolean verificarCapacidad(List<Objeto> objetos) {
         Slot[] simulacion = copiarSlots();
         for (Objeto objeto : objetos) {
             if (!colocar(simulacion, objeto)) {
@@ -134,12 +134,12 @@ public class Inventario implements ReceptorRecompensa {
     /** Primero apila en un espacio compatible; si no hay, usa el primer espacio libre. */
     private static boolean colocar(Slot[] destino, Objeto objeto) {
         for (Slot slot : destino) {
-            if (slot.puedeApilar(objeto)) {
+            if (slot.verificarApilamiento(objeto)) {
                 return slot.agregar(objeto);
             }
         }
         for (Slot slot : destino) {
-            if (slot.estaVacio()) {
+            if (slot.verificarVacio()) {
                 return slot.agregar(objeto);
             }
         }
@@ -196,7 +196,7 @@ public class Inventario implements ReceptorRecompensa {
             mensajePendiente = MENSAJE_NO_COMPATIBLE;
             return false;
         }
-        if (utilizable.seConsumeAlUsar()) {
+        if (utilizable.verificarConsumo()) {
             descontarUnidad(slot);
         }
         return true;
@@ -223,7 +223,7 @@ public class Inventario implements ReceptorRecompensa {
     public boolean estaEnAlcanceConArma(float distancia, float alcanceBase) {
         return armaEquipada == null
                 ? distancia >= 0f && distancia <= alcanceBase
-                : armaEquipada.estaEnAlcance(distancia);
+                : armaEquipada.verificarAlcance(distancia);
     }
 
     /** Contrato v4: Combate consulta la recarga; sin arma usa la recarga base (Anexo C.3, G.2). */
@@ -275,7 +275,7 @@ public class Inventario implements ReceptorRecompensa {
     }
 
     private Slot slotSeleccionado() {
-        if (!esIndiceValido(indiceSeleccionado) || slots[indiceSeleccionado].estaVacio()) {
+        if (!esIndiceValido(indiceSeleccionado) || slots[indiceSeleccionado].verificarVacio()) {
             return null;
         }
         return slots[indiceSeleccionado];
@@ -291,7 +291,7 @@ public class Inventario implements ReceptorRecompensa {
 
     private void descontarUnidad(Slot slot) {
         slot.quitarUnidad();
-        if (slot.estaVacio()) {
+        if (slot.verificarVacio()) {
             indiceSeleccionado = SIN_SELECCION;
         }
     }

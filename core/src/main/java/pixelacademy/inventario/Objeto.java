@@ -21,12 +21,12 @@ public abstract class Objeto {
     }
 
     /** Armas, herramientas, llaves y objetos especiales: una unidad por espacio (Anexo C.1). */
-    public boolean puedeApilarseCon(Objeto otro, int cantidadActual) {
+    public boolean verificarApilamiento(Objeto otro, int cantidadActual) {
         return false;
     }
 
     /** Los objetos esenciales para el progreso no se descartan (RN-38). */
-    public boolean puedeDescartarse() {
+    public boolean verificarDescarte() {
         return !esencial;
     }
 
@@ -37,7 +37,7 @@ public abstract class Objeto {
     }
 
     /** Identificador del Anexo C.2, usado como idReferencia de OBJETO_OBTENIDO. */
-    String id() {
+    public String obtenerId() {
         return id;
     }
 

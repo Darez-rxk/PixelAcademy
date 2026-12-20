@@ -24,6 +24,14 @@ public class Apariencia {
         this.estiloVestimenta = valorOPorDefecto(vestimenta);
     }
 
+    /**
+     * Diagrama final 1.0: crearApariencia(cabello, ojos, piel, vestimenta). En Java el
+     * constructor se llama como la clase, así que es un método de fábrica estático.
+     */
+    public static Apariencia crearApariencia(String cabello, String ojos, String piel, String vestimenta) {
+        return new Apariencia(cabello, ojos, piel, vestimenta);
+    }
+
     /** Apariencia con todos los rasgos por defecto (CU-PER-002, escenario alternativo 1). */
     static Apariencia porDefecto() {
         return new Apariencia(null, null, null, null);
