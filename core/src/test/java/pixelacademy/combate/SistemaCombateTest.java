@@ -185,9 +185,9 @@ class SistemaCombateTest {
 
     @Test
     void escuchaPersonajeDerrotadoDeCualquierPersonaje_rfsc8() {
-        sistema.alRecibirEvento(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival"));
+        sistema.recibirEvento(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival"));
         assertFalse(sistema.estaHostilidadSuspendida());
-        sistema.alRecibirEvento(new EventoJuego(TipoEvento.PERSONAJE_DERROTADO, "andres"));
+        sistema.recibirEvento(new EventoJuego(TipoEvento.PERSONAJE_DERROTADO, "andres"));
         assertTrue(sistema.estaHostilidadSuspendida());
     }
 

@@ -14,8 +14,7 @@ classDiagram
 
     class Combatiente {
         <<abstract>>
-        -saludActual: int
-        -saludMaxima: int
+        -salud: AtributoVital «v5»
         -ataqueBase: int
         -defensa: int
         -posicion: Vector2
@@ -25,19 +24,20 @@ classDiagram
         #Combatiente(saludMaxima, ataqueBase, defensa, posicion, recargaAtaque) «v4»
         +atacar(objetivo: Combatiente) void
         +recibirAtaque(ataque: int) void
-        +recibirDanio(danio: int) void
+        +recibirDanio(danio: int) int «v5»
         +recibirDanioPorcentual(porcentaje: float) void
-        +estaDerrotado() boolean
+        +verificarVida() boolean «v5»
         +puedeAtacar() boolean
         +distanciaA(otro: Combatiente) float
         +estaEnRango(posicion: Vector2, alcance: float) boolean «v4»
         +actualizarRecarga(delta: float) void
-        #alSerDerrotado()* void
+        #derrotar()* void «v5»
         #calcularAtaque() int
-        #curar(cantidad: int) boolean
+        +curar(cantidad: int) int «v5»
         #ampliarSaludMaxima(cantidad: int) void
         #restablecer(posicion: Vector2) void
         #desplazar(direccion: Vector2, distancia: float) void
+        #obtenerSalud() AtributoVital «v5»
         #porcentajeSalud() float
         +getPosicion() Vector2 «pantalla»
         +getSaludActual() int «pantalla»
@@ -64,7 +64,7 @@ classDiagram
         +estaEnRangoDeAtaque(objetivo: Combatiente) boolean
         +usarHabilidadEspecial(objetivo: Combatiente) boolean
         +entregarBotin(inventario: Inventario) boolean
-        #alSerDerrotado() void
+        #derrotar() void
         +reiniciar() void
         +getNombre() String «pantalla»
         +getEstadoIA() EstadoEnemigo «pantalla»
@@ -77,10 +77,11 @@ classDiagram
         -UMBRAL_FASE_2: float = 0.5$
         +Jefe(..., especial, definitiva, requiereHabilitacion, bus) «v4»
         +habilitar() void
-        +recibirDanio(danio: int) void
+        +recibirDanio(danio: int) int
+        +verificarFaseDos() boolean «v5»
         -cambiarFase() void
         +usarHabilidadEspecial(objetivo: Combatiente) boolean «redefinido»
-        #alSerDerrotado() void
+        #derrotar() void
         +reiniciar() void
         +reiniciarCompleto() void «v4»
         +estaHabilitado() boolean «pantalla»
@@ -94,7 +95,7 @@ classDiagram
         -tiempoRecarga: float
         -tiempoRestante: float
         +HabilidadEnemigo(nombre, multiplicador, alcance, tiempoRecarga) «v4»
-        +estaDisponible() boolean
+        +verificarRecarga() boolean «v5»
         +activar() void
         +actualizarRecarga(delta: float) void
         +reducirRecarga(porcentaje: float) void
@@ -114,7 +115,7 @@ classDiagram
         +actualizar(delta: float, personaje: Personaje, escenario: Escenario) void
         +procesarAtaquePersonaje(personaje: Personaje, escenario: Escenario) void
         +suspenderHostilidad() void
-        +alRecibirEvento(evento: EventoJuego) void
+        +recibirEvento(evento: EventoJuego) void
         +recibirRecompensa(recompensa: Recompensa) boolean
     }
 
@@ -157,11 +158,11 @@ classDiagram
 ## Decisiones de diseño (para exponer)
 
 - **Template Method en `Combatiente`.** `recibirAtaque` resta la defensa (RN-22, RN-23) y llama a
-  `recibirDanio`; al llegar a 0 llama **una sola vez** a `alSerDerrotado`, que implementa cada
+  `recibirDanio`; al llegar a 0 llama **una sola vez** a `derrotar`, que implementa cada
   subclase. Así Combate nunca declara la derrota del personaje (RN-24) y los eventos no se
   duplican (RN-32).
 - **Abierto/cerrado y Liskov.** `Personaje` cambia `calcularAtaque` (arma), `Jefe` cambia
-  `recibirDanio` (fases) y `alSerDerrotado` (JEFE_DERROTADO), sin tocar la clase base. Un `Jefe`
+  `recibirDanio` (fases) y `derrotar` (JEFE_DERROTADO), sin tocar la clase base. Un `Jefe`
   se puede usar donde se espera un `Enemigo` (el Escenario no los distingue).
 - **Responsabilidad única.** `HabilidadEnemigo` solo sabe multiplicador, alcance y recarga;
   `Enemigo` decide cuándo atacar; `SistemaCombate` solo coordina el fotograma.

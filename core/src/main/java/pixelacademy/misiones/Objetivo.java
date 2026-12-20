@@ -5,7 +5,7 @@ import pixelacademy.nucleo.TipoEvento;
 
 /**
  * Meta cuantificable de una misión. Pregunta al evento si coincide con lo que
- * espera (coincideCon) en vez de leer sus datos: "pedir acciones, no datos".
+ * espera (verificarCoincidencia) en vez de leer sus datos: "pedir acciones, no datos".
  */
 public class Objetivo {
     /** EventoJuego no trae cantidad en el contrato v3: cada evento cuenta 1 (ver reporte). */
@@ -29,7 +29,7 @@ public class Objetivo {
         if (evento == null || estaCumplido()) {
             return;
         }
-        if (evento.coincideCon(tipoEvento, idReferencia)) {
+        if (evento.verificarCoincidencia(tipoEvento, idReferencia)) {
             progreso = Math.min(progreso + AVANCE_POR_EVENTO, meta);
         }
     }

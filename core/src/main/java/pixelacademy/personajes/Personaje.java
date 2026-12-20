@@ -24,7 +24,7 @@ import pixelacademy.nucleo.TipoEvento;
  * Decisiones de diseño:
  * - Hereda de Combatiente (punto 1): la salud, el ataque, la defensa y la posición son de
  *   Combatiente; Personaje solo agrega maná, invulnerabilidad, movimiento y habilidades.
- * - Personajes es el único que declara la derrota (RN-04, RN-24): alSerDerrotado publica
+ * - Personajes es el único que declara la derrota (RN-04, RN-24): derrotar publica
  *   PERSONAJE_DERROTADO en el bus una sola vez.
  * - Delegación (SRP): las habilidades las gestiona GestorHabilidades, los topes y la
  *   experiencia EvolucionPersonaje, y el arma el Inventario (punto 2).
@@ -125,19 +125,20 @@ public class Personaje extends Combatiente {
      * Durante la invulnerabilidad (RN-25) o si ya está derrotado, el daño se ignora.
      */
     @Override
-    public void recibirDanio(int danio) {
-        if (danio <= 0 || estaDerrotado() || tiempoInvulnerable > 0f) {
-            return;
+    public int recibirDanio(int danio) {
+        if (danio <= 0 || !verificarVida() || tiempoInvulnerable > 0f) {
+            return 0;
         }
-        super.recibirDanio(danio);
-        if (!estaDerrotado()) {
+        int aplicado = super.recibirDanio(danio);
+        if (verificarVida()) {
             tiempoInvulnerable = INVULNERABILIDAD_TRAS_IMPACTO;
         }
+        return aplicado;
     }
 
     /** rfa7, rfa8, CU-PER-008: deshabilita acciones y notifica la derrota una sola vez. */
     @Override
-    protected void alSerDerrotado() {
+    protected void derrotar() {
         if (derrotaNotificada) {
             return;
         }
@@ -158,12 +159,12 @@ public class Personaje extends Combatiente {
      * rfa6 y rfa10 (CU-PER-006, CU-PER-010): recupera sin superar el máximo.
      * Devuelve true solo si el efecto se aplicó, para que Inventario descuente el consumible.
      */
-    public boolean recuperar(AtributoVital atributo, int cantidad) {
+    public boolean recuperar(TipoAtributo atributo, int cantidad) {
         if (atributo == null || cantidad <= 0 || !puedeActuar()) {
             return false;
         }
-        if (atributo == AtributoVital.SALUD) {
-            return curar(cantidad);
+        if (atributo == TipoAtributo.SALUD) {
+            return curar(cantidad) > 0;
         }
         return recuperarMana(cantidad);
     }
@@ -172,20 +173,20 @@ public class Personaje extends Combatiente {
      * rfep16, rfep17, rfep19 (CU-PER-015 a CU-PER-017): mejora permanente del máximo si
      * EvolucionPersonaje la autoriza según el tope. false = Inventario no descuenta.
      */
-    public boolean aplicarEvolucion(AtributoVital atributo, int cantidad) {
+    public boolean aplicarEvolucion(TipoAtributo atributo, int cantidad) {
         if (atributo == null || cantidad <= 0 || !puedeActuar()) {
             return false;
         }
-        if (atributo == AtributoVital.SALUD) {
+        if (atributo == TipoAtributo.SALUD) {
             int nuevoMaximo = getSaludMaxima() + cantidad;
-            if (!evolucionPersonaje.autorizarMejora(AtributoVital.SALUD, nuevoMaximo)) {
+            if (!evolucionPersonaje.autorizarMejora(TipoAtributo.SALUD, nuevoMaximo)) {
                 return false;
             }
             ampliarSaludMaxima(cantidad);
             return true;
         }
         int nuevoMaximo = manaMaximo + cantidad;
-        if (!evolucionPersonaje.autorizarMejora(AtributoVital.MANA, nuevoMaximo)) {
+        if (!evolucionPersonaje.autorizarMejora(TipoAtributo.MANA, nuevoMaximo)) {
             return false;
         }
         manaMaximo = nuevoMaximo;
@@ -203,7 +204,7 @@ public class Personaje extends Combatiente {
 
     /** rfa7: las acciones están habilitadas mientras el personaje no esté derrotado. */
     public boolean puedeActuar() {
-        return !estaDerrotado();
+        return verificarVida();
     }
 
     /**
@@ -212,7 +213,7 @@ public class Personaje extends Combatiente {
      * mejoras, experiencia, habilidades e inventario. Si no está derrotado, no cambia nada.
      */
     public void reaparecer(Vector2 puntoInicio) {
-        if (!estaDerrotado() || puntoInicio == null) {
+        if (verificarVida() || puntoInicio == null) {
             return;
         }
         restablecer(puntoInicio);

@@ -32,7 +32,7 @@ public class BusEventos {
     public void publicar(EventoJuego evento) {
         Objects.requireNonNull(evento, "El evento es obligatorio");
         for (ObservadorEventos observador : List.copyOf(suscriptores)) {
-            observador.alRecibirEvento(evento);
+            observador.recibirEvento(evento);
         }
     }
 }

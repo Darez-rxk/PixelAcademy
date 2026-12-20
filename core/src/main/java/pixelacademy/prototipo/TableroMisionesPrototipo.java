@@ -23,7 +23,7 @@ public final class TableroMisionesPrototipo implements ObservadorEventos {
     }
 
     @Override
-    public void alRecibirEvento(EventoJuego evento) {
+    public void recibirEvento(EventoJuego evento) {
         for (MisionPrototipo mision : misiones) {
             if (mision.registrarEvento(evento)) {
                 avisar.accept("Mision cumplida");

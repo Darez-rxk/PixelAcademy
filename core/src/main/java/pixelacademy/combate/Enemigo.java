@@ -92,11 +92,11 @@ public class Enemigo extends Combatiente {
 
     /** Un paso de IA por fotograma (CU-COM-002). */
     public void actualizarComportamiento(float delta, Combatiente objetivo) {
-        if (estaDerrotado() || !estaEnJuego()) return;
+        if (!verificarVida() || !estaEnJuego()) return;
         actualizarRecarga(delta);
         actualizarRecargasHabilidades(delta);
 
-        boolean hayObjetivo = objetivo != null && !objetivo.estaDerrotado();
+        boolean hayObjetivo = objetivo != null && objetivo.verificarVida();
         switch (estadoIA) {
             case PATRULLANDO -> {
                 if (hayObjetivo && distanciaA(objetivo) <= rangoDeteccion) estadoIA = EstadoEnemigo.PERSIGUIENDO;
@@ -142,7 +142,7 @@ public class Enemigo extends Combatiente {
 
     /** Derrota de enemigo común (CU-COM-003): botín y evento ENEMIGO_DERROTADO una sola vez. */
     @Override
-    protected void alSerDerrotado() {
+    protected void derrotar() {
         prepararBotin(probabilidadBotin);
         publicar(TipoEvento.ENEMIGO_DERROTADO);
     }
@@ -190,12 +190,12 @@ public class Enemigo extends Combatiente {
     }
 
     void suspenderPersecucion() {
-        if (!estaDerrotado() && estadoIA != EstadoEnemigo.PATRULLANDO) estadoIA = EstadoEnemigo.RETORNANDO;
+        if (verificarVida() && estadoIA != EstadoEnemigo.PATRULLANDO) estadoIA = EstadoEnemigo.RETORNANDO;
     }
 
     boolean lanzar(HabilidadEnemigo habilidad, Combatiente objetivo) {
-        if (habilidad == null || objetivo == null || estaDerrotado() || !estaEnJuego()
-                || objetivo.estaDerrotado() || !habilidad.estaDisponible()
+        if (habilidad == null || objetivo == null || !verificarVida() || !estaEnJuego()
+                || !objetivo.verificarVida() || !habilidad.verificarRecarga()
                 || !habilidad.estaEnAlcance(distanciaA(objetivo))) {
             return false;
         }

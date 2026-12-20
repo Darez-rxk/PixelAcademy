@@ -62,7 +62,7 @@ public class GestorMisiones implements ObservadorEventos {
 
     /** rfmp3 y rfmp7: el bus llama a este método con cada evento del juego. */
     @Override
-    public void alRecibirEvento(EventoJuego evento) {
+    public void recibirEvento(EventoJuego evento) {
         if (evento == null) {
             registrar("Error: evento de juego no válido");
             return;

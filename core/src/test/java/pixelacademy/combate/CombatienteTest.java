@@ -33,7 +33,7 @@ class CombatienteTest {
         c.recibirDanio(5);
         c.recibirAtaque(50);
         assertEquals(0, c.getSaludActual());
-        assertTrue(c.estaDerrotado());
+        assertFalse(c.verificarVida());
         assertEquals(1, c.derrotas);
     }
 
@@ -74,12 +74,30 @@ class CombatienteTest {
     @Test
     void curarSoloBajoElMaximoYNuncaLoSupera_RN02() {
         CombatienteDoble c = nuevo(100, 0, 0);
-        assertFalse(c.curarPublico(10), "con salud llena no cura");
+        assertEquals(0, c.curar(10), "con salud llena no cura");
         c.recibirDanio(30);
-        assertTrue(c.curarPublico(50));
+        assertEquals(30, c.curar(50), "devuelve solo lo que recuperó de verdad");
         assertEquals(100, c.getSaludActual());
         c.recibirDanio(100);
-        assertFalse(c.curarPublico(10), "derrotado no cura");
+        assertEquals(0, c.curar(10), "derrotado no cura");
+    }
+
+    @Test
+    void lasSubclasesVenLaMismaSaludQueUsaCombatiente_v5() {
+        CombatienteDoble c = nuevo(100, 0, 0);
+        c.salud().aumentarMaximo(20);
+        assertEquals(120, c.getSaludMaxima());
+        c.recibirDanio(30);
+        assertEquals(70, c.salud().obtenerValorActual());
+    }
+
+    @Test
+    void recibirDanioDevuelveElDanioAplicado_v5() {
+        CombatienteDoble c = nuevo(40, 0, 0);
+        assertEquals(15, c.recibirDanio(15));
+        assertEquals(25, c.recibirDanio(99), "no descuenta más de lo que queda");
+        assertEquals(0, c.recibirDanio(10), "derrotado ya no recibe daño");
+        assertEquals(0, nuevo(40, 0, 0).recibirDanio(-3));
     }
 
     @Test
@@ -89,7 +107,7 @@ class CombatienteTest {
         assertEquals(120, c.getSaludMaxima());
         c.recibirDanio(200);
         c.restablecerEn(new Vector2(5, 6));
-        assertFalse(c.estaDerrotado());
+        assertTrue(c.verificarVida());
         assertEquals(120, c.getSaludActual());
         assertEquals(new Vector2(5, 6), c.getPosicion());
     }

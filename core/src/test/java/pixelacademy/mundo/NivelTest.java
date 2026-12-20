@@ -164,7 +164,7 @@ class NivelTest {
         assertEquals(List.of(jefe), nivel1.getEscenarioActual().getEnemigos());
         for (Escenario e : List.of(patio)) {
             for (Enemigo enemigo : e.getEnemigos()) {
-                assertFalse(enemigo.estaDerrotado());
+                assertTrue(enemigo.verificarVida());
             }
         }
     }

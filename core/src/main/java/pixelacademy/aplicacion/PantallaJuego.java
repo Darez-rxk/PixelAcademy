@@ -149,7 +149,7 @@ public final class PantallaJuego extends ScreenAdapter {
             figuras.rect(e.getPosicion().x, e.getPosicion().y, e.getAncho(), e.getAlto());
         }
         for (Enemigo enemigo : escenario.getEnemigos()) {
-            if (enemigo.estaDerrotado()) {
+            if (!enemigo.verificarVida()) {
                 continue;
             }
             Vector2 p = enemigo.getPosicion();
@@ -159,7 +159,7 @@ public final class PantallaJuego extends ScreenAdapter {
                     enemigo.getSaludActual() / (float) enemigo.getSaludMaxima(), Color.RED);
         }
         Vector2 p = personaje.getPosicion();
-        figuras.setColor(personaje.estaDerrotado() ? Color.GRAY : Color.valueOf("3d7dd8"));
+        figuras.setColor(personaje.verificarVida() ? Color.valueOf("3d7dd8") : Color.GRAY);
         figuras.rect(p.x - TAM_PERSONAJE / 2, p.y - TAM_PERSONAJE / 2, TAM_PERSONAJE, TAM_PERSONAJE);
         figuras.end();
 
@@ -167,7 +167,7 @@ public final class PantallaJuego extends ScreenAdapter {
         fuente.setColor(Color.WHITE);
         fuente.draw(lote, personaje.getNombre(), p.x - 18, p.y + TAM_PERSONAJE + 6);
         for (Enemigo enemigo : escenario.getEnemigos()) {
-            if (!enemigo.estaDerrotado()) {
+            if (enemigo.verificarVida()) {
                 Vector2 q = enemigo.getPosicion();
                 fuente.draw(lote, enemigo.getNombre(), q.x - 30, q.y + TAM_ENEMIGO + 10);
             }

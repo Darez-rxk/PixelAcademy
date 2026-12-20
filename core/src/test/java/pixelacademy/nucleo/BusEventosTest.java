@@ -14,7 +14,7 @@ class BusEventosTest {
         final List<EventoJuego> recibidos = new ArrayList<>();
 
         @Override
-        public void alRecibirEvento(EventoJuego evento) {
+        public void recibirEvento(EventoJuego evento) {
             recibidos.add(evento);
         }
     }
