@@ -34,7 +34,7 @@ final class DoblesModulos {
             this.desbloqueado = desbloqueado;
         }
 
-        @Override public boolean puedeIniciarse() { return desbloqueado; }
+        @Override public boolean verificarIngreso() { return desbloqueado; }
         @Override public void desbloquear() { desbloqueado = true; }
         @Override public boolean evaluarVictoria() { return victoria; }
         @Override public void completar() { vecesCompletado++; }

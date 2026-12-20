@@ -127,7 +127,7 @@ public class SistemaCombate implements ObservadorEventos, ReceptorRecompensa {
     private static void respetarMapa(Enemigo enemigo, Vector2 antes, Escenario escenario) {
         Vector2 ahora = enemigo.getPosicion();
         if (ahora.equals(antes)) return;
-        if (!escenario.estaDentroDeLimites(ahora) || escenario.hayObstaculoSolido(ahora)) enemigo.colocarEn(antes);
+        if (!escenario.verificarDentroDeLimites(ahora) || escenario.verificarObstaculoSolido(ahora)) enemigo.colocarEn(antes);
     }
 
     private static List<Enemigo> enemigosDe(Escenario escenario, Vector2 posicion, float alcance) {

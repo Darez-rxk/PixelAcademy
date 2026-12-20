@@ -53,7 +53,7 @@ public class Nivel implements ReceptorRecompensa {
     }
 
     /** rfmn3 y rfmn7. */
-    public boolean puedeIniciarse() {
+    public boolean verificarIngreso() {
         if (estado == EstadoNivel.BLOQUEADO) {
             ultimoMensaje = NIVEL_BLOQUEADO;
             return false;

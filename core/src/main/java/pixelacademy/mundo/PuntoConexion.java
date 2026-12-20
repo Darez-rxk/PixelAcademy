@@ -38,7 +38,7 @@ public class PuntoConexion {
         this.busEventos = busEventos;
     }
 
-    public boolean puedeCruzar(Personaje personaje) {
+    public boolean verificarAcceso(Personaje personaje) {
         return destino.estaDesbloqueado() && cumpleCondicionAcceso();
     }
 
@@ -49,7 +49,7 @@ public class PuntoConexion {
      * llama a Nivel.establecerEscenarioActual.
      */
     public void cruzar(Personaje personaje) {
-        if (personaje == null || !puedeCruzar(personaje)) {
+        if (personaje == null || !verificarAcceso(personaje)) {
             return;
         }
         personaje.ubicarEn(new Vector2(posicionLlegada));
@@ -62,7 +62,7 @@ public class PuntoConexion {
         this.origen = origen;
     }
 
-    boolean estaCercaDe(Vector2 punto) {
+    boolean verificarCercania(Vector2 punto) {
         return punto != null && punto.dst(posicion) <= RADIO_USO;
     }
 

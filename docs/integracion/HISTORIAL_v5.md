@@ -74,3 +74,30 @@ Pruebas: 1 nueva (`obtenerIdDevuelveElIdentificadorDelCatalogo_v5`); 399 en verd
 Comentarios actualizados (sin cambio de código) en Recompensa, ReceptorRecompensa y Combatiente, donde se nombraba a EvolucionPersonaje.
 
 Pruebas: 11 nuevas (MovimientoPersonajeTest, Evolucion con AtributoVital, reaparecer sin parámetro y fábricas); 410 en verde en total (antes 399). MVP sin cambios de comportamiento.
+
+## PR Mundo y escenarios (M2)
+
+| Clase | Cambio | Por qué |
+|---|---|---|
+| PuntoConexion | `puedeCruzar(personaje)` → `verificarAcceso(personaje)` | Plan v5, sección 4, y nombre del diagrama final 1.0 (`PuntosConexion.verificarAcceso`). Misma regla: destino desbloqueado (rfef15) y condición de acceso cumplida (rfef14). Se actualizaron Juego y los tests. |
+| Nivel | `puedeIniciarse()` → `verificarIngreso()` | Plan v5 y nombre del diagrama (`AccesoNivel.verificarIngreso`). Sigue avisando "Nivel bloqueado" (rfmn3). Se actualizaron Juego, Progreso (Misiones), el doble `NivelFalso`, los dobles de Núcleo y los tests. |
+| Escenario | `estaDentroDeLimites` → `verificarDentroDeLimites`, `hayObstaculoSolido` → `verificarObstaculoSolido` | Convención `verificar…` para consultas booleanas públicas. Misma lógica (rfmn1, rfmn2). Se actualizaron Juego, SistemaCombate, el doble de Combate y los tests. |
+| ElementoEscenario | `estaCercaDe` → `verificarCercania` | Convención `verificar…`. Lo usa Escenario.buscarElementoCercano; sin cambio de lógica. |
+| docs/mundo | `diagrama_mundo_v5.puml` / `.png` con las firmas nuevas | Para que el líder explique el paquete con los nombres v5. |
+
+No se crean Mundo, Universidad, Facultad, ControladorEscenarios, ControladorNivel, Registro, AccesoNivel (con NIVELBloqueado y NIVELDesbloqueado), ReinicioNivel, GestorPosicionJugador, Notificador, EstadoElemento, TransicionZona, Permitido, Restringido, las tres abstractas ELEMENTO* ni una clase por obstáculo. Según la sección 6 del plan v5 ya tienen su correspondencia en el código, y se mantienen para no romper el MVP:
+- Facultad → `Nivel`
+- Escenarios → `Escenario`
+- PuntosConexion, Permitido y Restringido → `PuntoConexion` con `condicionAcceso`
+- AccesoNivel → `EstadoNivel` + `verificarIngreso`
+- Registro → `Nivel.completar`
+- ReinicioNivel → `Nivel.reiniciar`
+- GestorPosicionJugador → `Nivel.reubicar` + `Personaje.ubicarEn`
+- Notificador → `BusEventos`
+- EstadoElemento → el estado propio de cada elemento (rfef12)
+- ELEMENTO* → `ElementoEscenario` + `Interactuable`/`Colisionable`
+- obstáculos → `ObstaculoPeligroso` + `TipoObstaculo`
+
+Los `get…` de pantalla se mantienen, igual que en los PR de Combate y Personajes.
+
+Pruebas: 410 en verde (las mismas que antes de este PR; el cambio es solo de nombres). MVP sin cambios de comportamiento.

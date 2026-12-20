@@ -31,10 +31,10 @@ class EscenarioTest {
     @Test
     void limitesJugables_rfmn1() {
         Escenario escenario = escenarioCon(List.of());
-        assertTrue(escenario.estaDentroDeLimites(v(0, 0)));
-        assertTrue(escenario.estaDentroDeLimites(v(400, 300)));
-        assertFalse(escenario.estaDentroDeLimites(v(-1, 10)));
-        assertFalse(escenario.estaDentroDeLimites(v(10, 301)));
+        assertTrue(escenario.verificarDentroDeLimites(v(0, 0)));
+        assertTrue(escenario.verificarDentroDeLimites(v(400, 300)));
+        assertFalse(escenario.verificarDentroDeLimites(v(-1, 10)));
+        assertFalse(escenario.verificarDentroDeLimites(v(10, 301)));
     }
 
     @Test
@@ -42,9 +42,9 @@ class EscenarioTest {
         Escenario escenario = escenarioCon(List.of(
                 new Muro("muro", v(100, 100), 50, 50),
                 new ObstaculoPeligroso("trampa", v(300, 100), 20, 20, 0.07f)));
-        assertTrue(escenario.hayObstaculoSolido(v(120, 120)));
-        assertFalse(escenario.hayObstaculoSolido(v(305, 105)));
-        assertFalse(escenario.hayObstaculoSolido(v(10, 10)));
+        assertTrue(escenario.verificarObstaculoSolido(v(120, 120)));
+        assertFalse(escenario.verificarObstaculoSolido(v(305, 105)));
+        assertFalse(escenario.verificarObstaculoSolido(v(10, 10)));
     }
 
     @Test
@@ -69,7 +69,7 @@ class EscenarioTest {
         Escenario escenario = escenarioCon(List.of(caja));
         escenario.aplicarColisiones(personaje, v(95, 110), v(101, 110));
         assertEquals(v(106, 100), caja.getPosicion());
-        assertFalse(escenario.hayObstaculoSolido(v(101, 110)));
+        assertFalse(escenario.verificarObstaculoSolido(v(101, 110)));
     }
 
     @Test
@@ -107,7 +107,7 @@ class EscenarioTest {
         Escenario escenario = new Escenario("lab", "Lab", 400, 300, true, List.of(barricada), List.of(comun, jefe));
         escenario.restablecerTodo();
         assertEquals(1, jefe.reinicios);
-        assertTrue(escenario.hayObstaculoSolido(v(15, 15)));
+        assertTrue(escenario.verificarObstaculoSolido(v(15, 15)));
     }
 
     @Test

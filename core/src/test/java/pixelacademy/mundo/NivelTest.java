@@ -37,10 +37,10 @@ class NivelTest {
     @Test
     void nivelBloqueadoNoSePuedeIniciar_rfmn3() {
         Nivel nivel = nivel(EstadoNivel.BLOQUEADO, v(10, 10));
-        assertFalse(nivel.puedeIniciarse());
+        assertFalse(nivel.verificarIngreso());
         assertEquals("Nivel bloqueado", nivel.getUltimoMensaje());
         nivel.desbloquear();
-        assertTrue(nivel.puedeIniciarse());
+        assertTrue(nivel.verificarIngreso());
     }
 
     @Test
@@ -176,6 +176,6 @@ class NivelTest {
         Escenario pasillo = patio.getPuntosConexion().get(0).getDestino();
         PuntoConexion haciaLab = pasillo.buscarPuntoConexionCercano(v(780, 240));
         assertEquals("nivel1_laboratorio_computacion", haciaLab.getDestino().getId());
-        assertFalse(haciaLab.puedeCruzar(personaje));
+        assertFalse(haciaLab.verificarAcceso(personaje));
     }
 }

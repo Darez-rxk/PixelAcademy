@@ -46,7 +46,7 @@ public class Progreso {
             int jefesDerrotados = nivel.evaluarVictoria() ? 1 : 0;
             float pn = porcentajeDeNivel(totalMisiones, completadas, JEFES_POR_NIVEL, jefesDerrotados);
             suma += pn;
-            if (i == 0 || nivel.puedeIniciarse()) {
+            if (i == 0 || nivel.verificarIngreso()) {
                 actual = pn;
             }
         }

@@ -187,7 +187,7 @@ public class Juego implements ObservadorEventos {
             mensaje = MSG_SELECCIONAR;
             return false;
         }
-        if (numero < 1 || numero > niveles.size() || !niveles.get(numero - 1).puedeIniciarse()) {
+        if (numero < 1 || numero > niveles.size() || !niveles.get(numero - 1).verificarIngreso()) {
             mensaje = MSG_NIVEL_BLOQUEADO;
             return false;
         }
@@ -265,7 +265,7 @@ public class Juego implements ObservadorEventos {
         Escenario escenario = escenarioActual();
         Vector2 posicion = personajeActivo.getPosicion();
         PuntoConexion punto = escenario.buscarPuntoConexionCercano(posicion);
-        if (punto != null && punto.puedeCruzar(personajeActivo)) {
+        if (punto != null && punto.verificarAcceso(personajeActivo)) {
             punto.cruzar(personajeActivo);
             nivelActual.establecerEscenarioActual(punto.getDestino().getId());
             return;
@@ -305,7 +305,7 @@ public class Juego implements ObservadorEventos {
     private void moverValidado(Direccion direccion, float delta, Escenario escenario) {
         Vector2 actual = personajeActivo.getPosicion();
         Vector2 siguiente = personajeActivo.calcularSiguientePosicion(direccion, delta);
-        if (escenario.estaDentroDeLimites(siguiente) && !escenario.hayObstaculoSolido(siguiente)) {
+        if (escenario.verificarDentroDeLimites(siguiente) && !escenario.verificarObstaculoSolido(siguiente)) {
             escenario.aplicarColisiones(personajeActivo, actual, siguiente);
             personajeActivo.ubicarEn(siguiente);
         }

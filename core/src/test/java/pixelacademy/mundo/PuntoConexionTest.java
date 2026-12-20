@@ -26,7 +26,7 @@ class PuntoConexionTest {
         Escenario origen = new Escenario("pasillo", "Pasillo", 400, 300, true, List.of(), List.of());
         PuntoConexion punto = new PuntoConexion(v(10, 10), destino, v(50, 50), "", bus);
         origen.agregarPuntoConexion(punto);
-        assertTrue(punto.puedeCruzar(personaje));
+        assertTrue(punto.verificarAcceso(personaje));
         punto.cruzar(personaje);
         assertEquals(1, bus.publicados.size());
         assertEquals(List.of(v(50, 50)), personaje.ubicaciones);
@@ -40,13 +40,13 @@ class PuntoConexionTest {
         PuntoConexion punto = new PuntoConexion(v(110, 110), destino, v(50, 50), "puerta_aula", bus);
         origen.agregarPuntoConexion(punto);
 
-        assertFalse(punto.puedeCruzar(personaje));
+        assertFalse(punto.verificarAcceso(personaje));
         punto.cruzar(personaje);
         assertTrue(bus.publicados.isEmpty());
         assertTrue(personaje.ubicaciones.isEmpty());
 
         puerta.interactuar(personaje);
-        assertTrue(punto.puedeCruzar(personaje));
+        assertTrue(punto.verificarAcceso(personaje));
     }
 
     @Test
@@ -55,9 +55,9 @@ class PuntoConexionTest {
         Escenario origen = new Escenario("pasillo", "Pasillo", 400, 300, true, List.of(), List.of());
         PuntoConexion punto = new PuntoConexion(v(10, 10), bloqueado, v(50, 50), null, bus);
         origen.agregarPuntoConexion(punto);
-        assertFalse(punto.puedeCruzar(personaje));
+        assertFalse(punto.verificarAcceso(personaje));
         bloqueado.desbloquear();
-        assertTrue(punto.puedeCruzar(personaje));
+        assertTrue(punto.verificarAcceso(personaje));
     }
 
     @Test

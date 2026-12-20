@@ -74,8 +74,8 @@ final class Dobles {
         @Override public ElementoEscenario buscarElementoCercano(Vector2 posicion) { return elementoCercano; }
         /** Muro vertical en x >= muroEnX (por defecto, ninguno). */
         float muroEnX = Float.MAX_VALUE;
-        @Override public boolean estaDentroDeLimites(Vector2 posicion) { return true; }
-        @Override public boolean hayObstaculoSolido(Vector2 posicion) { return posicion.x >= muroEnX; }
+        @Override public boolean verificarDentroDeLimites(Vector2 posicion) { return true; }
+        @Override public boolean verificarObstaculoSolido(Vector2 posicion) { return posicion.x >= muroEnX; }
     }
 
     static class BarricadaDoble extends Barricada {

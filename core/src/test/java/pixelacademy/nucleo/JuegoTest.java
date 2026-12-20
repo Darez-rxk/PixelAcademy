@@ -157,7 +157,7 @@ class JuegoTest {
 
         assertEquals(Juego.MSG_VICTORIA, juego.consultarMensaje());
         assertEquals(1, nivel1.vecesCompletado);
-        assertTrue(nivel2.puedeIniciarse());
+        assertTrue(nivel2.verificarIngreso());
         assertTrue(juego.iniciarNivel(2));
     }
 
