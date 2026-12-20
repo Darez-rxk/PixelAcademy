@@ -48,8 +48,10 @@ class JefeTest {
     void pasaAFase2AlLlegarAl50PorCiento_RN30() {
         Jefe jefe = Dobles.profesor(bus, false);
         jefe.recibirDanio(89);              // 91/180 = 50,6 %
+        assertFalse(jefe.verificarFaseDos());
         assertEquals(1, jefe.getFase());
         jefe.recibirDanio(1);               // 90/180 = 50 %
+        assertTrue(jefe.verificarFaseDos());
         assertEquals(2, jefe.getFase());
     }
 
@@ -60,7 +62,7 @@ class JefeTest {
         HabilidadEnemigo especial = jefe.habilidadEspecial();
         especial.activar();
         especial.actualizarRecarga(2.25f);  // 3,0 s × 0,75
-        assertTrue(especial.estaDisponible());
+        assertTrue(especial.verificarRecarga());
     }
 
     @Test
@@ -87,7 +89,7 @@ class JefeTest {
         Jefe jefe = Dobles.profesor(bus, false);
         jefe.recibirDanio(500);
         jefe.recibirDanio(500);
-        assertTrue(jefe.estaDerrotado());
+        assertFalse(jefe.verificarVida());
         assertEquals(1, bus.publicados.size());
         assertEquals(List.of("llave_mecanica", "manual_algoritmos"), jefe.botinPendiente());
     }
@@ -97,7 +99,7 @@ class JefeTest {
         Jefe jefe = Dobles.profesor(bus, false);
         jefe.recibirDanio(500);
         jefe.reiniciar();
-        assertTrue(jefe.estaDerrotado());
+        assertFalse(jefe.verificarVida());
     }
 
     @Test
@@ -114,7 +116,7 @@ class JefeTest {
         Jefe jefe = Dobles.profesor(bus, false);
         jefe.recibirDanio(500);
         jefe.reiniciarCompleto();
-        assertFalse(jefe.estaDerrotado());
+        assertTrue(jefe.verificarVida());
         assertEquals(180, jefe.getSaludActual());
         assertEquals(1, jefe.getFase());
     }

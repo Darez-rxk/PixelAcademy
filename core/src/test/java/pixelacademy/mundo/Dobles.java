@@ -36,8 +36,8 @@ final class Dobles {
         boolean derrotado;
 
         @Override
-        public boolean estaDerrotado() {
-            return derrotado;
+        public boolean verificarVida() {
+            return !derrotado;
         }
 
         PersonajeDoble() {
@@ -113,8 +113,8 @@ final class Dobles {
         }
 
         @Override
-        public boolean estaDerrotado() {
-            return derrotado;
+        public boolean verificarVida() {
+            return !derrotado;
         }
 
         @Override
@@ -141,8 +141,8 @@ final class Dobles {
         }
 
         @Override
-        public boolean estaDerrotado() {
-            return derrotado;
+        public boolean verificarVida() {
+            return !derrotado;
         }
 
         @Override

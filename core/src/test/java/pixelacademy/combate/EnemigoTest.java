@@ -93,7 +93,7 @@ class EnemigoTest {
         enemigo.recibirDanio(100);
         enemigo.recibirDanio(100);
         enemigo.recibirAtaque(100);
-        assertTrue(enemigo.estaDerrotado());
+        assertFalse(enemigo.verificarVida());
         assertEquals(1, bus.publicados.size());
     }
 
@@ -167,7 +167,7 @@ class EnemigoTest {
         enemigo.actualizarComportamiento(1.0f, jugador);
         enemigo.recibirDanio(100);
         enemigo.reiniciar();
-        assertFalse(enemigo.estaDerrotado());
+        assertTrue(enemigo.verificarVida());
         assertEquals(40, enemigo.getSaludActual());
         assertEquals(new Vector2(0, 0), enemigo.getPosicion());
         assertEquals(EstadoEnemigo.PATRULLANDO, enemigo.getEstadoIA());

@@ -49,7 +49,7 @@ public class SistemaCombate implements ObservadorEventos, ReceptorRecompensa {
         if (personaje == null || escenario == null) return;
         personaje.actualizarRecarga(delta);
 
-        boolean personajeActivo = personaje.puedeActuar() && !personaje.estaDerrotado();
+        boolean personajeActivo = personaje.puedeActuar() && personaje.verificarVida();
         if (!personajeActivo) suspenderHostilidad();
         else hostilidadSuspendida = false; // Personajes volvió a habilitar acciones (rfa9)
 
@@ -74,7 +74,7 @@ public class SistemaCombate implements ObservadorEventos, ReceptorRecompensa {
         Combatiente atacante = personaje; // los métodos internos del paquete se ven desde Combatiente
         Vector2 posicion = personaje.getPosicion();
         for (Enemigo enemigo : enemigosDe(escenario, posicion, ALCANCE_MAXIMO_ARMA)) {
-            if (enemigo.estaDerrotado() || !enemigo.estaEnJuego()) continue;
+            if (!enemigo.verificarVida() || !enemigo.estaEnJuego()) continue;
             if (personaje.estaEnAlcanceDeAtaque(enemigo.distanciaA(posicion))) atacante.golpear(enemigo);
         }
         ElementoEscenario cercano = escenario.buscarElementoCercano(posicion);

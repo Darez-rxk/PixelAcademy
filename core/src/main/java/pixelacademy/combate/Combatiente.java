@@ -1,6 +1,8 @@
 package pixelacademy.combate;
 
 import com.badlogic.gdx.math.Vector2;
+import pixelacademy.personajes.AtributoVital;
+import pixelacademy.personajes.TipoAtributo;
 
 /**
  * Base común de todo lo que pelea: Personaje (módulo 1), Enemigo y Jefe.
@@ -8,8 +10,10 @@ import com.badlogic.gdx.math.Vector2;
  * Decisiones de diseño:
  * - Plantilla (Template Method): recibirAtaque aplica la defensa y delega en
  *   recibirDanio; cuando la salud llega a 0 se llama una sola vez a
- *   alSerDerrotado, que cada subclase implementa (RN-24: la derrota del
+ *   derrotar, que cada subclase implementa (RN-24: la derrota del
  *   personaje la declara Personajes, no Combate).
+ * - v5 (diagrama final 1.0): la salud es un AtributoVital. La regla "no baja de
+ *   0 ni pasa del máximo" vive en esa clase y aquí no se repite (DRY).
  * - Los atributos son privados: las subclases solo cambian el estado mediante
  *   los métodos protegidos (punto de integración 1).
  * - Abierto/cerrado: Personaje cambia calcularAtaque (arma, RN-22) y Jefe cambia
@@ -19,8 +23,7 @@ public abstract class Combatiente {
     /** Tolerancia para comparar tiempos en segundos. */
     static final float EPSILON = 1e-4f;
 
-    private int saludActual;
-    private int saludMaxima;
+    private final AtributoVital salud;
     private int ataqueBase;
     private int defensa;
     private Vector2 posicion;
@@ -41,8 +44,7 @@ public abstract class Combatiente {
         if (saludMaxima <= 0) throw new IllegalArgumentException("saludMaxima debe ser mayor que 0");
         if (ataqueBase < 0 || defensa < 0) throw new IllegalArgumentException("ataque y defensa no pueden ser negativos");
         if (recargaAtaque < 0f) throw new IllegalArgumentException("recargaAtaque no puede ser negativa");
-        this.saludMaxima = saludMaxima;
-        this.saludActual = saludMaxima;
+        this.salud = new AtributoVital(TipoAtributo.SALUD, saludMaxima);
         this.ataqueBase = ataqueBase;
         this.defensa = defensa;
         this.posicion = posicion == null ? new Vector2() : new Vector2(posicion);
@@ -51,40 +53,33 @@ public abstract class Combatiente {
         this.tiempoRestanteAtaque = 0f;
     }
 
-    /**
-     * Constructor de transición: solo existe para que el esqueleto actual de
-     * Personaje siga compilando (su constructor llama a super() implícito).
-     * Contrato v4: Personaje llama a super(100, 10, 5, puntoInicio, 0.40f); cuando M0 integre
-     * esa versión de Personaje, este constructor se borra.
-     */
-    @Deprecated
-    protected Combatiente() {
-        this(1, 0, 0, new Vector2(), 0f);
-    }
-
     // ---------------------------------------------------------------- ataque
 
     /** Ataque básico contra un objetivo: respeta la recarga (rfhc12) y el estado vital. */
     public void atacar(Combatiente objetivo) {
-        if (objetivo == null || objetivo == this || !puedeAtacar() || objetivo.estaDerrotado()) return;
+        if (objetivo == null || objetivo == this || !puedeAtacar() || !objetivo.verificarVida()) return;
         golpear(objetivo);
         iniciarRecarga();
     }
 
     /** Aplica un ataque bruto: daño = máx(1, ataque - defensa) (RN-22, RN-23). */
     public void recibirAtaque(int ataque) {
-        if (estaDerrotado()) return;
+        if (!verificarVida()) return;
         recibirDanio(Math.max(1, ataque - defensa));
     }
 
-    /** Descuenta daño neto sin bajar de 0; al llegar a 0 llama una sola vez a alSerDerrotado. */
-    public void recibirDanio(int danio) {
-        if (estaDerrotado() || danio <= 0) return;
-        saludActual = Math.max(0, saludActual - danio);
-        if (saludActual == 0) {
+    /**
+     * Descuenta daño neto sin bajar de 0; al llegar a 0 llama una sola vez a derrotar.
+     * @return el daño que se aplicó de verdad (0 si ya estaba derrotado o el daño no es positivo)
+     */
+    public int recibirDanio(int danio) {
+        if (!verificarVida() || danio <= 0) return 0;
+        int aplicado = salud.consumir(danio);
+        if (salud.verificarAgotado()) {
             estado = EstadoVital.DERROTADO;
-            alSerDerrotado();
+            derrotar();
         }
+        return aplicado;
     }
 
     /**
@@ -94,15 +89,16 @@ public abstract class Combatiente {
     public void recibirDanioPorcentual(float porcentaje) {
         if (porcentaje <= 0f) return;
         float fraccion = Math.min(1f, porcentaje);
-        recibirDanio(Math.max(1, Math.round(saludMaxima * fraccion)));
+        recibirDanio(Math.max(1, Math.round(salud.obtenerValorMaximo() * fraccion)));
     }
 
-    public boolean estaDerrotado() {
-        return estado == EstadoVital.DERROTADO;
+    /** true mientras siga con vida (estado ACTIVO). Antes era !verificarVida(), que devolvía lo contrario. */
+    public boolean verificarVida() {
+        return estado == EstadoVital.ACTIVO;
     }
 
     public boolean puedeAtacar() {
-        return !estaDerrotado() && tiempoRestanteAtaque <= 0f;
+        return verificarVida() && tiempoRestanteAtaque <= 0f;
     }
 
     public float distanciaA(Combatiente otro) {
@@ -122,28 +118,31 @@ public abstract class Combatiente {
 
     // ------------------------------------------------- métodos para subclases
 
-    protected abstract void alSerDerrotado();
+    /** Se llama una sola vez cuando la salud llega a 0. Cada subclase decide qué pasa (plantilla). */
+    protected abstract void derrotar();
 
     /** Ataque bruto antes de la defensa del objetivo. Personaje le suma el arma (RN-22). */
     protected int calcularAtaque() {
         return ataqueBase;
     }
 
-    /** Recupera salud: requiere estar activo y bajo el máximo; nunca supera el máximo (RN-02). */
-    protected boolean curar(int cantidad) {
-        if (cantidad <= 0 || estaDerrotado() || saludActual >= saludMaxima) return false;
-        saludActual = Math.min(saludMaxima, saludActual + cantidad);
-        return true;
+    /**
+     * Recupera salud sin superar el máximo (RN-02). Un combatiente derrotado no se cura.
+     * @return la salud que se recuperó de verdad (0 si no se aplicó nada)
+     */
+    public int curar(int cantidad) {
+        if (!verificarVida()) return 0;
+        return salud.recuperar(cantidad);
     }
 
     /** Sube la salud máxima (mejora permanente). Los topes los valida EvolucionPersonaje (RN-06). */
     protected void ampliarSaludMaxima(int cantidad) {
-        if (cantidad > 0) saludMaxima += cantidad;
+        salud.aumentarMaximo(cantidad);
     }
 
     /** Vuelve a estado activo con salud máxima en la posición dada (reaparición, rfen4, rfa9). */
     protected void restablecer(Vector2 posicion) {
-        saludActual = saludMaxima;
+        salud.restablecer();
         estado = EstadoVital.ACTIVO;
         tiempoRestanteAtaque = 0f;
         if (posicion != null) this.posicion.set(posicion);
@@ -158,7 +157,7 @@ public abstract class Combatiente {
 
     /** Salud actual / salud máxima, entre 0 y 1 (fases del jefe, RN-30). */
     protected float porcentajeSalud() {
-        return (float) saludActual / saludMaxima;
+        return (float) salud.obtenerValorActual() / salud.obtenerValorMaximo();
     }
 
     // ------------------------------------- uso interno del paquete combate
@@ -196,10 +195,10 @@ public abstract class Combatiente {
     }
 
     public int getSaludActual() {
-        return saludActual;
+        return salud.obtenerValorActual();
     }
 
     public int getSaludMaxima() {
-        return saludMaxima;
+        return salud.obtenerValorMaximo();
     }
 }

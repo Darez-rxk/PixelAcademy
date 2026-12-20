@@ -24,7 +24,7 @@ import pixelacademy.nucleo.TipoEvento;
  * Decisiones de diseño:
  * - Hereda de Combatiente (punto 1): la salud, el ataque, la defensa y la posición son de
  *   Combatiente; Personaje solo agrega maná, invulnerabilidad, movimiento y habilidades.
- * - Personajes es el único que declara la derrota (RN-04, RN-24): alSerDerrotado publica
+ * - Personajes es el único que declara la derrota (RN-04, RN-24): derrotar publica
  *   PERSONAJE_DERROTADO en el bus una sola vez.
  * - Delegación (SRP): las habilidades las gestiona GestorHabilidades, los topes y la
  *   experiencia EvolucionPersonaje, y el arma el Inventario (punto 2).
@@ -125,19 +125,20 @@ public class Personaje extends Combatiente {
      * Durante la invulnerabilidad (RN-25) o si ya está derrotado, el daño se ignora.
      */
     @Override
-    public void recibirDanio(int danio) {
-        if (danio <= 0 || estaDerrotado() || tiempoInvulnerable > 0f) {
-            return;
+    public int recibirDanio(int danio) {
+        if (danio <= 0 || !verificarVida() || tiempoInvulnerable > 0f) {
+            return 0;
         }
-        super.recibirDanio(danio);
-        if (!estaDerrotado()) {
+        int aplicado = super.recibirDanio(danio);
+        if (verificarVida()) {
             tiempoInvulnerable = INVULNERABILIDAD_TRAS_IMPACTO;
         }
+        return aplicado;
     }
 
     /** rfa7, rfa8, CU-PER-008: deshabilita acciones y notifica la derrota una sola vez. */
     @Override
-    protected void alSerDerrotado() {
+    protected void derrotar() {
         if (derrotaNotificada) {
             return;
         }
@@ -163,7 +164,7 @@ public class Personaje extends Combatiente {
             return false;
         }
         if (atributo == TipoAtributo.SALUD) {
-            return curar(cantidad);
+            return curar(cantidad) > 0;
         }
         return recuperarMana(cantidad);
     }
@@ -203,7 +204,7 @@ public class Personaje extends Combatiente {
 
     /** rfa7: las acciones están habilitadas mientras el personaje no esté derrotado. */
     public boolean puedeActuar() {
-        return !estaDerrotado();
+        return verificarVida();
     }
 
     /**
@@ -212,7 +213,7 @@ public class Personaje extends Combatiente {
      * mejoras, experiencia, habilidades e inventario. Si no está derrotado, no cambia nada.
      */
     public void reaparecer(Vector2 puntoInicio) {
-        if (!estaDerrotado() || puntoInicio == null) {
+        if (verificarVida() || puntoInicio == null) {
             return;
         }
         restablecer(puntoInicio);

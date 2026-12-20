@@ -28,9 +28,8 @@ final class Dobles {
         CombatienteDoble(int salud, int ataque, int defensa, Vector2 posicion, float recarga) {
             super(salud, ataque, defensa, posicion, recarga);
         }
-        @Override protected void alSerDerrotado() { derrotas++; }
+        @Override protected void derrotar() { derrotas++; }
         void mover(Vector2 dir, float dist) { desplazar(dir, dist); }
-        boolean curarPublico(int c) { return curar(c); }
         void ampliar(int c) { ampliarSaludMaxima(c); }
         void restablecerEn(Vector2 p) { restablecer(p); }
         float porcentaje() { return porcentajeSalud(); }
@@ -54,7 +53,7 @@ final class Dobles {
         /** Recarga del arma simulada; 0,40 s es el ataque sin arma (RN-25). */
         float recarga = 0.40f;
         @Override public float calcularRecargaDeAtaque() { return recarga; }
-        @Override public void recibirDanio(int danio) { daniosRecibidos.add(danio); }
+        @Override public int recibirDanio(int danio) { daniosRecibidos.add(danio); return danio; }
         void moverA(Vector2 destino) { desplazar(new Vector2(destino).sub(getPosicion()), getPosicion().dst(destino)); }
     }
 

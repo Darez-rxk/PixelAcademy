@@ -45,15 +45,21 @@ public class Jefe extends Enemigo {
     public void habilitar() {
         if (habilitado) return;
         habilitado = true;
-        if (!estaDerrotado()) reiniciar();
+        if (verificarVida()) reiniciar();
     }
 
     /** Daño + paso a FASE_2 al llegar a 50 % o menos de salud (RN-30). */
     @Override
-    public void recibirDanio(int danio) {
-        if (!habilitado) return;
-        super.recibirDanio(danio);
-        if (fase == 1 && !estaDerrotado() && porcentajeSalud() <= UMBRAL_FASE_2) cambiarFase();
+    public int recibirDanio(int danio) {
+        if (!habilitado) return 0;
+        int aplicado = super.recibirDanio(danio);
+        if (fase == 1 && verificarVida() && verificarFaseDos()) cambiarFase();
+        return aplicado;
+    }
+
+    /** RN-30: true cuando la salud está en 50 % o menos, el umbral de la FASE_2. */
+    public boolean verificarFaseDos() {
+        return porcentajeSalud() <= UMBRAL_FASE_2;
     }
 
     private void cambiarFase() {
@@ -72,7 +78,7 @@ public class Jefe extends Enemigo {
 
     /** CU-COM-015: botín exclusivo seguro y JEFE_DERROTADO una sola vez (RN-32). */
     @Override
-    protected void alSerDerrotado() {
+    protected void derrotar() {
         prepararBotin(1f);
         publicar(TipoEvento.JEFE_DERROTADO);
     }
@@ -83,7 +89,7 @@ public class Jefe extends Enemigo {
      */
     @Override
     public void reiniciar() {
-        if (estaDerrotado()) return;
+        if (!verificarVida()) return;
         reiniciarCompleto();
     }
 

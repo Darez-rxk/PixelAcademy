@@ -90,7 +90,7 @@ public class Escenario {
         }
         List<Enemigo> enRango = new ArrayList<>();
         for (Enemigo enemigo : enemigos) {
-            if (!enemigo.estaDerrotado() && enemigo.estaEnRango(posicion, alcance)) {
+            if (enemigo.verificarVida() && enemigo.estaEnRango(posicion, alcance)) {
                 enRango.add(enemigo);
             }
         }
@@ -103,7 +103,7 @@ public class Escenario {
      */
     public void reiniciarEnemigos() {
         for (Enemigo enemigo : enemigos) {
-            if (enemigo instanceof Jefe && enemigo.estaDerrotado()) {
+            if (enemigo instanceof Jefe && !enemigo.verificarVida()) {
                 continue;
             }
             enemigo.reiniciar();

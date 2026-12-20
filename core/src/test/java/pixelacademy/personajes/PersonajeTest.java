@@ -78,7 +78,7 @@ class PersonajeTest {
         void alLlegarACeroQuedaDerrotadoYLoPublicaUnaSolaVez() {
             derrotar();
             derrotar();
-            assertTrue(personaje.estaDerrotado());
+            assertFalse(personaje.verificarVida());
             assertFalse(personaje.puedeActuar());
             assertEquals(1, bus.vecesPublicado(TipoEvento.PERSONAJE_DERROTADO, "andres01"));
         }
