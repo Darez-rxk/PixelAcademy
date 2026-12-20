@@ -5,7 +5,7 @@ package pixelacademy.personajes;
  * invulnerabilidad al esquivar (RN-29). Costo 6 de maná, recarga 5 s.
  */
 public class CarreraVeloz extends Habilidad {
-    static final String ID = "carrera_veloz";
+    public static final String ID = "carrera_veloz";
     static final float MULTIPLICADOR_VELOCIDAD = 1.5f;
     static final float INVULNERABILIDAD = 0.25f;
 

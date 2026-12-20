@@ -22,17 +22,17 @@ class EvolucionPersonajeTest {
 
     @Test
     void autorizaHastaElTopeYRechazaPorEncima() {
-        assertTrue(evolucion.autorizarMejora(AtributoVital.SALUD, 200));
-        assertFalse(evolucion.autorizarMejora(AtributoVital.SALUD, 220));
-        assertTrue(evolucion.autorizarMejora(AtributoVital.MANA, 50));
-        assertFalse(evolucion.autorizarMejora(AtributoVital.MANA, 55));
+        assertTrue(evolucion.autorizarMejora(TipoAtributo.SALUD, 200));
+        assertFalse(evolucion.autorizarMejora(TipoAtributo.SALUD, 220));
+        assertTrue(evolucion.autorizarMejora(TipoAtributo.MANA, 50));
+        assertFalse(evolucion.autorizarMejora(TipoAtributo.MANA, 55));
     }
 
     @Test
     void cuentaSoloLasMejorasAplicadas() {
-        evolucion.autorizarMejora(AtributoVital.SALUD, 120);
-        evolucion.autorizarMejora(AtributoVital.MANA, 25);
-        evolucion.autorizarMejora(AtributoVital.MANA, 55);
+        evolucion.autorizarMejora(TipoAtributo.SALUD, 120);
+        evolucion.autorizarMejora(TipoAtributo.MANA, 25);
+        evolucion.autorizarMejora(TipoAtributo.MANA, 55);
         assertEquals(2, evolucion.getMejorasAplicadas());
     }
 

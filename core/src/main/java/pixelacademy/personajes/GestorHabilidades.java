@@ -144,4 +144,35 @@ public class GestorHabilidades implements ReceptorRecompensa {
     private static boolean ranuraValida(int ranura) {
         return ranura >= 1 && ranura <= MAX_EQUIPADAS;
     }
+
+    public boolean estaDesbloqueadaPorId(String id) {
+        return estaDesbloqueada(id);
+    }
+
+    public boolean estaEquipadaPorId(String id) {
+        for (Habilidad equipada : equipadas) {
+            if (equipada != null && equipada.tieneNombre(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int contarEquipadas() {
+        int total = 0;
+        for (Habilidad equipada : equipadas) {
+            if (equipada != null) {
+                total++;
+            }
+        }
+        return total;
+    }
+
+    public boolean desequipar(int ranura) {
+        if (!ranuraValida(ranura) || equipadas[ranura - 1] == null) {
+            return false;
+        }
+        equipadas[ranura - 1] = null;
+        return true;
+    }
 }

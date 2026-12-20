@@ -119,37 +119,37 @@ class PersonajeTest {
     class Recuperacion {
         @Test
         void conSaludLlenaNoSeAplicaLaCuracion() {
-            assertFalse(personaje.recuperar(AtributoVital.SALUD, 25));
+            assertFalse(personaje.recuperar(TipoAtributo.SALUD, 25));
         }
 
         @Test
         void conSaludBajaSeAplicaLaCuracion() {
             personaje.recibirDanio(30);
-            assertTrue(personaje.recuperar(AtributoVital.SALUD, 25));
+            assertTrue(personaje.recuperar(TipoAtributo.SALUD, 25));
         }
 
         @Test
         void derrotadoNoSeCura() {
             derrotar();
-            assertFalse(personaje.recuperar(AtributoVital.SALUD, 25));
+            assertFalse(personaje.recuperar(TipoAtributo.SALUD, 25));
         }
 
         @Test
         void conManaLlenoNoSeAplica() {
-            assertFalse(personaje.recuperar(AtributoVital.MANA, 5));
+            assertFalse(personaje.recuperar(TipoAtributo.MANA, 5));
         }
 
         @Test
         void elManaRecuperadoNoSuperaElMaximo() {
             personaje.consumirMana(3);
-            assertTrue(personaje.recuperar(AtributoVital.MANA, 10));
+            assertTrue(personaje.recuperar(TipoAtributo.MANA, 10));
             assertEquals(20, personaje.getManaActual());
         }
 
         @Test
         void cantidadNoPositivaSeRechaza() {
             personaje.consumirMana(10);
-            assertFalse(personaje.recuperar(AtributoVital.MANA, 0));
+            assertFalse(personaje.recuperar(TipoAtributo.MANA, 0));
             assertFalse(personaje.recuperar(null, 5));
         }
     }
@@ -160,15 +160,15 @@ class PersonajeTest {
         @Test
         void tonicoDeVitalidadSubeLaSaludMaximaHastaDoscientos() {
             for (int i = 0; i < 5; i++) {
-                assertTrue(personaje.aplicarEvolucion(AtributoVital.SALUD, 20), "mejora " + (i + 1));
+                assertTrue(personaje.aplicarEvolucion(TipoAtributo.SALUD, 20), "mejora " + (i + 1));
             }
-            assertFalse(personaje.aplicarEvolucion(AtributoVital.SALUD, 20), "200 es el tope");
+            assertFalse(personaje.aplicarEvolucion(TipoAtributo.SALUD, 20), "200 es el tope");
         }
 
         @Test
         void conSaludMaximaMejoradaSePuedeCurarHastaElNuevoMaximo() {
-            personaje.aplicarEvolucion(AtributoVital.SALUD, 20);   // máximo 120, actual 100
-            assertTrue(personaje.recuperar(AtributoVital.SALUD, 50));
+            personaje.aplicarEvolucion(TipoAtributo.SALUD, 20);   // máximo 120, actual 100
+            assertTrue(personaje.recuperar(TipoAtributo.SALUD, 50));
             avanzar(Personaje.INVULNERABILIDAD_TRAS_IMPACTO);
             personaje.recibirDanio(119);
             assertTrue(personaje.puedeActuar(), "la salud actual llegó a 120");
@@ -177,10 +177,10 @@ class PersonajeTest {
         @Test
         void esenciaDeManaSubeElManaMaximoHastaCincuenta() {
             for (int i = 0; i < 6; i++) {
-                assertTrue(personaje.aplicarEvolucion(AtributoVital.MANA, 5));
+                assertTrue(personaje.aplicarEvolucion(TipoAtributo.MANA, 5));
             }
             assertEquals(50, personaje.getManaMaximo());
-            assertFalse(personaje.aplicarEvolucion(AtributoVital.MANA, 5));
+            assertFalse(personaje.aplicarEvolucion(TipoAtributo.MANA, 5));
             assertEquals(50, personaje.getManaMaximo());
         }
     }
@@ -233,7 +233,7 @@ class PersonajeTest {
 
         @Test
         void conservaLasMejorasYPuedeVolverASerDerrotadoYNotificado() {
-            personaje.aplicarEvolucion(AtributoVital.MANA, 5);
+            personaje.aplicarEvolucion(TipoAtributo.MANA, 5);
             derrotar();
             personaje.reaparecer(new Vector2());
             assertEquals(25, personaje.getManaActual());
@@ -347,7 +347,7 @@ class PersonajeTest {
         @Test
         void regeneracionRecuperaDiezDeManaEnCincoSegundos() {
             desbloquearYEquipar(RegeneracionMana.ID, 3);
-            personaje.aplicarEvolucion(AtributoVital.MANA, 5);   // máximo 25
+            personaje.aplicarEvolucion(TipoAtributo.MANA, 5);   // máximo 25
             personaje.consumirMana(15);                           // maná 20/25 -> 5/25
             assertTrue(personaje.usarHabilidad(3));               // cuesta 2: queda 3
             avanzar(5f);

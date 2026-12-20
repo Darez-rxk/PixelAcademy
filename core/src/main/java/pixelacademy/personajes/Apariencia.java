@@ -10,6 +10,7 @@ public class Apariencia {
      * Valor que toma un rasgo no seleccionado (rfcp2: "valores de apariencia por defecto").
      * PROVISIONAL: el ERS no define las opciones disponibles ni los valores por defecto.
      */
+    
     static final String POR_DEFECTO = "predeterminado";
 
     private final String colorCabello;
@@ -37,5 +38,21 @@ public class Apariencia {
     boolean tieneRasgos(String cabello, String ojos, String piel, String vestimenta) {
         return colorCabello.equals(cabello) && colorOjos.equals(ojos)
                 && colorPiel.equals(piel) && estiloVestimenta.equals(vestimenta);
+    }
+
+    public String getColorCabello() {
+        return colorCabello;
+    }
+
+    public String getColorOjos() {
+        return colorOjos;
+    }
+
+    public String getColorPiel() {
+        return colorPiel;
+    }
+
+    public String getEstiloVestimenta() {
+        return estiloVestimenta;
     }
 }

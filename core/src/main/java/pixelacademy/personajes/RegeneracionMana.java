@@ -5,7 +5,7 @@ package pixelacademy.personajes;
  * (10 en total) sin superar el maná máximo (rfa10). Costo 2 de maná, recarga 15 s.
  */
 public class RegeneracionMana extends Habilidad {
-    static final String ID = "regeneracion_mana";
+    public static final String ID = "regeneracion_mana";
     static final int MANA_POR_SEGUNDO = 2;
 
     public RegeneracionMana() {

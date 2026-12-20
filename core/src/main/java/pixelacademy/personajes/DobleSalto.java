@@ -5,7 +5,7 @@ package pixelacademy.personajes;
  * Costo 4 de maná, efecto instantáneo, recarga 1 s.
  */
 public class DobleSalto extends Habilidad {
-    static final String ID = "doble_salto";
+    public static final String ID = "doble_salto";
 
     public DobleSalto() {
         super(ID, 4, 0f, 1f);
