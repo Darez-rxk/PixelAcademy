@@ -92,7 +92,7 @@ public abstract class Combatiente {
         recibirDanio(Math.max(1, Math.round(salud.obtenerValorMaximo() * fraccion)));
     }
 
-    /** true mientras siga con vida (estado ACTIVO). Antes era !verificarVida(), que devolvía lo contrario. */
+    /** true mientras siga con vida (estado ACTIVO). Antes era estaDerrotado(), que devolvía lo contrario. */
     public boolean verificarVida() {
         return estado == EstadoVital.ACTIVO;
     }
