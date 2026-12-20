@@ -38,7 +38,7 @@ public class Progreso {
             for (Mision mision : lista) {
                 if (mision.esObligatoriaDelNivel(numero)) {
                     totalMisiones++;
-                    if (mision.estaCompleta()) {
+                    if (mision.verificarCompletitud()) {
                         completadas++;
                     }
                 }

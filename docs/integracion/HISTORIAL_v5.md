@@ -101,3 +101,23 @@ No se crean Mundo, Universidad, Facultad, ControladorEscenarios, ControladorNive
 Los `get…` de pantalla se mantienen, igual que en los PR de Combate y Personajes.
 
 Pruebas: 410 en verde (las mismas que antes de este PR; el cambio es solo de nombres). MVP sin cambios de comportamiento.
+
+## PR Misiones y progreso (M5)
+
+| Clase | Cambio | Por qué |
+|---|---|---|
+| Mision | `puedeActivarse()` → `verificarActivacion()` | Diagrama final 1.0, convención `verificar…` para consultas booleanas. Misma regla RN-17: se activa si está Disponible o si todos sus prerrequisitos están Completados o Reclamados. |
+| Mision | `estaCompleta()` → `verificarCompletitud()` | Diagrama final 1.0. Sigue siendo true en COMPLETADA o RECLAMADA; lo usan GestorMisiones (detectar la misión recién completada) y Progreso (RN-19). |
+| Objetivo | `estaCumplido()` → `verificarCumplimiento()` | Diagrama final 1.0. Sigue siendo "actual = meta" (Anexo E.2). |
+| GestorMisiones, Progreso | Llamadas actualizadas a los nombres nuevos | Cambio mecánico dentro del paquete; sin cambio de lógica. |
+| Pruebas (MisionTest, ObjetivoYLogroTest) | Llamadas actualizadas | Cambio mecánico; las 76 pruebas del módulo siguen iguales. |
+
+Ya venían hechos en PRs anteriores: `alRecibirEvento` → `recibirEvento` y `coincideCon` → `verificarCoincidencia` (PR del Núcleo), y `Nivel.puedeIniciarse` → `verificarIngreso` dentro de Progreso (PR de Mundo).
+
+Sin cambios, y por qué:
+- Recompensa mantiene `getId()`, `getTipo()`, `getIdReferencia()` y `getCantidad()`, y Progreso mantiene `getPorcentajeNivel()` y `getPorcentajeGlobal()`. Son lecturas aprobadas en el contrato v4 que no aparecen en el diagrama, y las usan los receptores de otros cuatro módulos y la pantalla. Los demás PR de esta ronda también mantuvieron sus `get…`.
+- `MisionPrototipo.estaCompleta()` es del paquete prototipo (M0), no de Misiones; no se toca.
+- `ControladorMisiones` («propuesta de M4 (afecta a M5)» en el diagrama) no se crea: según la sección 6 del plan v5, los controladores ya tienen su correspondencia en el código (GestorMisiones recibe los eventos y SistemaCombate habilita al jefe con la recompensa HABILITAR_JEFE).
+- `Progreso.calcular(niveles, misiones)`: el diagrama dibuja la dependencia hacia Facultad; en el código Facultad corresponde a Nivel (plan v5, sección 6), así que la firma sigue con `List<Nivel>`.
+
+Resultado: 410 pruebas en verde (las mismas que en el PR de Mundo) y el MVP sin cambios de comportamiento.

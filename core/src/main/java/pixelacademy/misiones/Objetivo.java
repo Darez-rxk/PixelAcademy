@@ -26,7 +26,7 @@ public class Objetivo {
 
     /** Anexo E.2: actual = mín(actual + c, meta). */
     public void registrarAvance(EventoJuego evento) {
-        if (evento == null || estaCumplido()) {
+        if (evento == null || verificarCumplimiento()) {
             return;
         }
         if (evento.verificarCoincidencia(tipoEvento, idReferencia)) {
@@ -34,7 +34,7 @@ public class Objetivo {
         }
     }
 
-    public boolean estaCumplido() {
+    public boolean verificarCumplimiento() {
         return progreso == meta;
     }
 

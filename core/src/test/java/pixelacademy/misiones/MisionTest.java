@@ -15,7 +15,7 @@ class MisionTest {
     void sinPrerrequisitosEmpiezaDisponible() {
         Mision m = Fabrica.mision("MIS-001", 1);
         assertEquals(EstadoMision.DISPONIBLE, m.estado());
-        assertTrue(m.puedeActivarse());
+        assertTrue(m.verificarActivacion());
     }
 
     @Test
@@ -43,7 +43,7 @@ class MisionTest {
         assertEquals(List.of(0), m.progresosObjetivos());
         m.activar();
         m.registrarEvento(Fabrica.rivalDerrotado());
-        assertTrue(m.estaCompleta());
+        assertTrue(m.verificarCompletitud());
         assertEquals(EstadoMision.COMPLETADA, m.estado());
     }
 
@@ -55,9 +55,9 @@ class MisionTest {
         m.reiniciar();
         m.activar();
         m.registrarEvento(Fabrica.rivalDerrotado());
-        assertFalse(m.estaCompleta());
+        assertFalse(m.verificarCompletitud());
         m.registrarEvento(new EventoJuego(TipoEvento.OBJETO_OBTENIDO, "bebida_energetica"));
-        assertTrue(m.estaCompleta());
+        assertTrue(m.verificarCompletitud());
     }
 
     @Test
@@ -69,7 +69,7 @@ class MisionTest {
         m.registrarEvento(Fabrica.rivalDerrotado());
         m.marcarReclamada();
         assertEquals(EstadoMision.RECLAMADA, m.estado());
-        assertTrue(m.estaCompleta());
+        assertTrue(m.verificarCompletitud());
     }
 
     @Test

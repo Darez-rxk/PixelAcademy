@@ -69,9 +69,9 @@ public class GestorMisiones implements ObservadorEventos {
         }
         List<Mision> completadas = new ArrayList<>();
         for (Mision mision : misiones) {
-            boolean estabaCompleta = mision.estaCompleta();
+            boolean estabaCompleta = mision.verificarCompletitud();
             mision.registrarEvento(evento);
-            if (!estabaCompleta && mision.estaCompleta()) {
+            if (!estabaCompleta && mision.verificarCompletitud()) {
                 notificar("¡Misión completada: " + mision.titulo() + "!");
                 completadas.add(mision);
             }
