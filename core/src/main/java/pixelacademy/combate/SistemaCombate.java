@@ -91,8 +91,8 @@ public class SistemaCombate implements ObservadorEventos, ReceptorRecompensa {
 
     /** Escucha PERSONAJE_DERROTADO (contrato, tabla de eventos). */
     @Override
-    public void alRecibirEvento(EventoJuego evento) {
-        if (evento != null && evento.coincideCon(TipoEvento.PERSONAJE_DERROTADO, null)) suspenderHostilidad();
+    public void recibirEvento(EventoJuego evento) {
+        if (evento != null && evento.verificarCoincidencia(TipoEvento.PERSONAJE_DERROTADO, null)) suspenderHostilidad();
     }
 
     /**

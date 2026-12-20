@@ -1,6 +1,6 @@
 package pixelacademy.inventario;
 
-import pixelacademy.personajes.AtributoVital;
+import pixelacademy.personajes.TipoAtributo;
 import pixelacademy.personajes.Personaje;
 
 /**
@@ -11,7 +11,7 @@ import pixelacademy.personajes.Personaje;
 public class ConsumibleEvolucion extends Consumible {
 
     ConsumibleEvolucion(String id, String nombre, String descripcion,
-                        AtributoVital atributo, int cantidad) {
+                        TipoAtributo atributo, int cantidad) {
         super(id, nombre, descripcion, atributo, cantidad);
     }
 

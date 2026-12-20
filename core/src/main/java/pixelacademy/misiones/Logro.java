@@ -33,7 +33,7 @@ public class Logro {
 
     /** @return true solo cuando este evento desbloquea el logro. */
     public boolean evaluar(EventoJuego evento) {
-        if (desbloqueado || evento == null || !evento.coincideCon(tipoEvento, idReferencia)) {
+        if (desbloqueado || evento == null || !evento.verificarCoincidencia(tipoEvento, idReferencia)) {
             return false;
         }
         progreso = Math.min(progreso + AVANCE_POR_EVENTO, meta);

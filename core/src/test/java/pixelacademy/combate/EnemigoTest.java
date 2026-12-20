@@ -100,7 +100,7 @@ class EnemigoTest {
     @Test
     void elEventoEsEnemigoDerrotadoConElIdDeCatalogo_punto8() {
         enemigo.recibirDanio(100);
-        assertTrue(bus.publicados.get(0).coincideCon(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival"));
+        assertTrue(bus.publicados.get(0).verificarCoincidencia(TipoEvento.ENEMIGO_DERROTADO, "estudiante_rival"));
     }
 
     @Test

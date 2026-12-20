@@ -114,7 +114,7 @@ classDiagram
         +actualizar(delta: float, personaje: Personaje, escenario: Escenario) void
         +procesarAtaquePersonaje(personaje: Personaje, escenario: Escenario) void
         +suspenderHostilidad() void
-        +alRecibirEvento(evento: EventoJuego) void
+        +recibirEvento(evento: EventoJuego) void
         +recibirRecompensa(recompensa: Recompensa) boolean
     }
 

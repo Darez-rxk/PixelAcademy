@@ -37,6 +37,7 @@ public class PixelAcademyApp extends Game {
             return;
         }
         Juego juego = EnsambladorJuego.crear(".");   // el directorio de trabajo es assets/
+        juego.iniciarJuego();
         Jugador jugador = new Jugador(juego);
         jugador.solicitarCrearPersonaje("Andres", new Apariencia(null, null, null, null));
         jugador.solicitarSeleccionarPersonaje("Andres");

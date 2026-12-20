@@ -158,11 +158,11 @@ public class Personaje extends Combatiente {
      * rfa6 y rfa10 (CU-PER-006, CU-PER-010): recupera sin superar el máximo.
      * Devuelve true solo si el efecto se aplicó, para que Inventario descuente el consumible.
      */
-    public boolean recuperar(AtributoVital atributo, int cantidad) {
+    public boolean recuperar(TipoAtributo atributo, int cantidad) {
         if (atributo == null || cantidad <= 0 || !puedeActuar()) {
             return false;
         }
-        if (atributo == AtributoVital.SALUD) {
+        if (atributo == TipoAtributo.SALUD) {
             return curar(cantidad);
         }
         return recuperarMana(cantidad);
@@ -172,20 +172,20 @@ public class Personaje extends Combatiente {
      * rfep16, rfep17, rfep19 (CU-PER-015 a CU-PER-017): mejora permanente del máximo si
      * EvolucionPersonaje la autoriza según el tope. false = Inventario no descuenta.
      */
-    public boolean aplicarEvolucion(AtributoVital atributo, int cantidad) {
+    public boolean aplicarEvolucion(TipoAtributo atributo, int cantidad) {
         if (atributo == null || cantidad <= 0 || !puedeActuar()) {
             return false;
         }
-        if (atributo == AtributoVital.SALUD) {
+        if (atributo == TipoAtributo.SALUD) {
             int nuevoMaximo = getSaludMaxima() + cantidad;
-            if (!evolucionPersonaje.autorizarMejora(AtributoVital.SALUD, nuevoMaximo)) {
+            if (!evolucionPersonaje.autorizarMejora(TipoAtributo.SALUD, nuevoMaximo)) {
                 return false;
             }
             ampliarSaludMaxima(cantidad);
             return true;
         }
         int nuevoMaximo = manaMaximo + cantidad;
-        if (!evolucionPersonaje.autorizarMejora(AtributoVital.MANA, nuevoMaximo)) {
+        if (!evolucionPersonaje.autorizarMejora(TipoAtributo.MANA, nuevoMaximo)) {
             return false;
         }
         manaMaximo = nuevoMaximo;

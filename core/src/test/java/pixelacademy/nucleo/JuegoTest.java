@@ -180,6 +180,68 @@ class JuegoTest {
         assertEquals(1, nivel3.vecesCompletado);
     }
 
+    // ------------------------------------------------ v5: iniciarJuego y finalizarJuego
+
+    private void ganarNivel(int numero, NivelDoble nivel, String jefe) {
+        nivel.desbloquear();
+        juego.iniciarNivel(numero);
+        nivel.victoria = true;
+        bus.publicar(new EventoJuego(TipoEvento.JEFE_DERROTADO, jefe));
+    }
+
+    @Test
+    void alCompletarLosTresNivelesElJuegoTermina() {
+        crearYSeleccionar("Andres");
+        ganarNivel(1, nivel1, "profesor_programacion");
+        assertFalse(juego.verificarTerminado());
+        ganarNivel(2, nivel2, "ingeniero_experto");
+        assertFalse(juego.verificarTerminado());
+        ganarNivel(3, nivel3, "director_universidad");
+
+        assertTrue(juego.verificarTerminado());
+        assertEquals(Juego.MSG_FIN, juego.consultarMensaje());
+    }
+
+    @Test
+    void finalizarJuegoNoHaceNadaSiFaltanNiveles() {
+        crearYSeleccionar("Andres");
+        ganarNivel(1, nivel1, "profesor_programacion");
+        juego.finalizarJuego();
+        assertFalse(juego.verificarTerminado());
+        assertEquals(Juego.MSG_VICTORIA, juego.consultarMensaje());
+    }
+
+    @Test
+    void conElJuegoTerminadoLasAccionesSeIgnoran() {
+        PersonajeDoble p = crearYSeleccionar("Andres");
+        ganarNivel(1, nivel1, "profesor_programacion");
+        ganarNivel(2, nivel2, "ingeniero_experto");
+        ganarNivel(3, nivel3, "director_universidad");
+        int saltosAntes = p.saltos;
+
+        juego.ejecutarAccion(AccionJugador.SALTAR);
+        juego.ejecutarAccion(AccionJugador.MOVER_DERECHA);
+        juego.actualizar(0.1f);
+
+        assertEquals(saltosAntes, p.saltos);
+        assertTrue(p.movimientos.isEmpty());
+    }
+
+    @Test
+    void iniciarJuegoDejaUnaPartidaLimpia() {
+        crearYSeleccionar("Andres");
+        juego.iniciarNivel(1);
+        juego.pausar();
+        juego.iniciarNivel(7);   // deja el mensaje "Nivel bloqueado"
+
+        juego.iniciarJuego();
+
+        assertFalse(juego.estaEnPausa());
+        assertFalse(juego.verificarTerminado());
+        assertNull(juego.getNivelActual());
+        assertEquals("", juego.consultarMensaje());
+    }
+
     @Test
     void otrosEventosNoCambianElEstado() {
         crearYSeleccionar("Andres");

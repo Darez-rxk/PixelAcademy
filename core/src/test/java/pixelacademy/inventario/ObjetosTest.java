@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
-import pixelacademy.personajes.AtributoVital;
+import pixelacademy.personajes.TipoAtributo;
 
 class ObjetosTest {
     private final CatalogoObjetos catalogo = Catalogos.real();
@@ -15,7 +15,7 @@ class ObjetosTest {
         Consumible bebida = (Consumible) catalogo.crearObjeto("bebida_energetica");
         assertTrue(bebida.aplicarA(personaje));
         assertEquals("recuperar", personaje.ultimaLlamada);
-        assertEquals(AtributoVital.SALUD, personaje.ultimoAtributo);
+        assertEquals(TipoAtributo.SALUD, personaje.ultimoAtributo);
         assertEquals(20, personaje.ultimaCantidad);
     }
 
@@ -33,7 +33,7 @@ class ObjetosTest {
         assertInstanceOf(ConsumibleEvolucion.class, esencia);
         assertTrue(esencia.aplicarA(personaje));
         assertEquals("aplicarEvolucion", personaje.ultimaLlamada);
-        assertEquals(AtributoVital.MANA, personaje.ultimoAtributo);
+        assertEquals(TipoAtributo.MANA, personaje.ultimoAtributo);
         assertEquals(5, personaje.ultimaCantidad);
     }
 

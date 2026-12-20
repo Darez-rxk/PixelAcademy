@@ -19,7 +19,7 @@ class BusEventosEspia extends BusEventos {
     int vecesPublicado(TipoEvento tipo, String idReferencia) {
         int veces = 0;
         for (EventoJuego evento : publicados) {
-            if (evento.coincideCon(tipo, idReferencia)) {
+            if (evento.verificarCoincidencia(tipo, idReferencia)) {
                 veces++;
             }
         }

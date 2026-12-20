@@ -29,7 +29,7 @@ public class EvolucionPersonaje implements ReceptorRecompensa {
      * tope; si la autoriza, la cuenta como mejora aplicada (rfep18). Si la rechaza, no
      * cambia nada (rfep17) y Personaje responde false a Inventario.
      */
-    public boolean autorizarMejora(AtributoVital atributo, int nuevoMaximo) {
+    public boolean autorizarMejora(TipoAtributo atributo, int nuevoMaximo) {
         if (atributo == null || nuevoMaximo > topeDe(atributo)) {
             return false;
         }
@@ -58,8 +58,8 @@ public class EvolucionPersonaje implements ReceptorRecompensa {
         return true;
     }
 
-    private static int topeDe(AtributoVital atributo) {
-        return atributo == AtributoVital.SALUD ? TOPE_SALUD : TOPE_MANA;
+    private static int topeDe(TipoAtributo atributo) {
+        return atributo == TipoAtributo.SALUD ? TOPE_SALUD : TOPE_MANA;
     }
 
     /** Consultas para el HUD y el progreso (regla 5 del contrato). */

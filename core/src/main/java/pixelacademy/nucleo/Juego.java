@@ -20,6 +20,7 @@ import pixelacademy.misiones.Progreso;
 import pixelacademy.misiones.TipoRecompensa;
 import pixelacademy.mundo.ElementoEscenario;
 import pixelacademy.mundo.Escenario;
+import pixelacademy.mundo.EstadoNivel;
 import pixelacademy.mundo.Interactuable;
 import pixelacademy.mundo.Nivel;
 import pixelacademy.mundo.PuntoConexion;
@@ -54,11 +55,13 @@ public class Juego implements ObservadorEventos {
     static final String MSG_SIN_NIVEL = "No hay un nivel en curso";
     static final String MSG_VICTORIA = "Victoria";
     static final String MSG_DERROTA = "Derrota";
+    static final String MSG_FIN = "¡Felicidades! Completaste Pixel Academy";
 
     /** Anexo A.1: alfanumérico, 3 a 20 caracteres, sin espacios ni símbolos. */
     private static final Pattern NOMBRE_VALIDO = Pattern.compile("^[A-Za-z0-9]{3,20}$");
 
     private boolean enPausa;
+    private boolean terminado;
     private final Map<String, Personaje> personajes = new LinkedHashMap<>();
     private final List<Nivel> niveles;
     private final BusEventos busEventos;
@@ -101,6 +104,43 @@ public class Juego implements ObservadorEventos {
         busEventos.suscribir(sistemaCombate);
         busEventos.suscribir(gestorMisiones);
         gestorMisiones.registrarReceptor(TipoRecompensa.HABILITAR_JEFE, sistemaCombate);
+    }
+
+    // ---------------------------------------------------------------- partida
+
+    /**
+     * Contrato v5 (diagrama final 1.0): empieza una partida. Deja el juego sin nivel en
+     * curso, sin pausa y sin mensaje, listo para crear o seleccionar un personaje. Los
+     * niveles no se tocan: el Nivel 1 ya nace desbloqueado (Anexo B.1) y los demás
+     * conservan lo que el jugador ya completó.
+     */
+    public void iniciarJuego() {
+        terminado = false;
+        enPausa = false;
+        nivelActual = null;
+        movimientosPendientes.clear();
+        mensaje = "";
+    }
+
+    /**
+     * Contrato v5: cierra la partida cuando los 3 niveles están completados (rfmn9 y el
+     * fin del juego del ERS). Marca el juego como terminado, recalcula el progreso global
+     * y deja el mensaje final para la pantalla. Si falta algún nivel no hace nada, así
+     * nadie puede terminar el juego antes de tiempo.
+     */
+    public void finalizarJuego() {
+        if (terminado || !niveles.stream().allMatch(n -> n.getEstado() == EstadoNivel.COMPLETADO)) {
+            return;
+        }
+        terminado = true;
+        movimientosPendientes.clear();
+        gestorMisiones.calcularProgreso(progreso, niveles);
+        mensaje = MSG_FIN;
+    }
+
+    /** true después de {@link #finalizarJuego()}: la pantalla muestra el cierre y ya no hay acciones. */
+    public boolean verificarTerminado() {
+        return terminado;
     }
 
     // ---------------------------------------------------------------- personajes
@@ -194,7 +234,7 @@ public class Juego implements ObservadorEventos {
             enPausa = !enPausa;
             return;
         }
-        if (enPausa || personajeActivo == null || nivelActual == null) {
+        if (terminado || enPausa || personajeActivo == null || nivelActual == null) {
             return;
         }
         if (accion.esMovimiento()) {
@@ -249,7 +289,7 @@ public class Juego implements ObservadorEventos {
 
     /** Llamado por la pantalla una vez por fotograma. En pausa no avanza nada. */
     public void actualizar(float delta) {
-        if (enPausa || personajeActivo == null || nivelActual == null) {
+        if (terminado || enPausa || personajeActivo == null || nivelActual == null) {
             return;
         }
         Escenario escenario = escenarioActual();
@@ -274,13 +314,13 @@ public class Juego implements ObservadorEventos {
     // ---------------------------------------------------------------- eventos
 
     @Override
-    public void alRecibirEvento(EventoJuego evento) {
+    public void recibirEvento(EventoJuego evento) {
         if (nivelActual == null) {
             return;
         }
-        if (evento.coincideCon(TipoEvento.PERSONAJE_DERROTADO, null)) {
+        if (evento.verificarCoincidencia(TipoEvento.PERSONAJE_DERROTADO, null)) {
             procesarDerrota();
-        } else if (evento.coincideCon(TipoEvento.JEFE_DERROTADO, null)) {
+        } else if (evento.verificarCoincidencia(TipoEvento.JEFE_DERROTADO, null)) {
             procesarPosibleVictoria();
         }
     }
@@ -307,6 +347,7 @@ public class Juego implements ObservadorEventos {
         }
         gestorMisiones.calcularProgreso(progreso, niveles);   // rfmp10
         mensaje = MSG_VICTORIA;
+        finalizarJuego();   // v5: si era el último nivel pendiente, cierra la partida
     }
 
     /** Texto que la pantalla debe mostrar ("" si no hay). */

@@ -38,10 +38,10 @@ class GestorGuardadoTest {
     private void jugarUnPoco() {
         gestor.activarMision("MIS-001");
         for (int i = 0; i < 3; i++) {
-            gestor.alRecibirEvento(Fabrica.rivalDerrotado());
+            gestor.recibirEvento(Fabrica.rivalDerrotado());
         }
         gestor.activarMision("MIS-002");
-        gestor.alRecibirEvento(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "ayudante_catedra"));
+        gestor.recibirEvento(new EventoJuego(TipoEvento.ENEMIGO_DERROTADO, "ayudante_catedra"));
         progreso.calcular(List.of(new NivelFalso(true, false)), gestor.misiones());
     }
 
